@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import { ArchiveSidebar } from './components/ArchiveSidebar';
 import { ClaudeResearchSearch } from './components/ClaudeResearchSearch';
+import { ChatGPTResearchSearch } from './components/ChatGPTResearchSearch';
 import { ComparativeCharts } from './components/ComparativeCharts';
 import { CompareAllTable } from './components/CompareAllTable';
 import { CopilotResearchSearch } from './components/CopilotResearchSearch';
@@ -38,6 +39,7 @@ type ActiveHub =
   | 'json-studio'
   | 'copilot-research'
   | 'claude-research'
+  | 'chatgpt-research'
   | 'documentary';
 
 const NAV_TABS: { id: ActiveHub; label: string; icon: typeof Compass }[] = [
@@ -48,6 +50,7 @@ const NAV_TABS: { id: ActiveHub; label: string; icon: typeof Compass }[] = [
   { id: 'json-studio', label: 'JSON Schema Studio', icon: FileJson2 },
   { id: 'copilot-research', label: 'Copilot Research Search', icon: Sparkles },
   { id: 'claude-research', label: 'Claude Research Search', icon: BookOpenCheck },
+  { id: 'chatgpt-research', label: 'ChatGPT Research Search', icon: Sparkles },
   { id: 'documentary', label: 'Documentary', icon: Film },
 ];
 
@@ -419,7 +422,12 @@ export function App() {
               </div>
             )}
 
-            {/* Hub 8: Documentary Screening Room */}
+            {/* Hub 8: ChatGPT Web-Grounded Research Search */}
+            {activeHub === 'chatgpt-research' && (
+              <div role="tabpanel"><ChatGPTResearchSearch /></div>
+            )}
+
+            {/* Hub 9: Documentary Screening Room */}
             {activeHub === 'documentary' && (
               <div role="tabpanel">
                 <DocumentaryPlayer />
