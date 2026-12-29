@@ -1,0 +1,6 @@
+{
+  "name": "Cadence",
+  "description": "A calm, minimal light editorial personal productivity and habit tracker with interactive progress charts and local browser storage.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
