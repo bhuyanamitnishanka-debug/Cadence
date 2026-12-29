@@ -349,6 +349,69 @@ app.post('/api/claude-search', async (req, res) => {
   }
 });
 
+
+const CHATGPT_SYSTEM_PROMPT =
+  'You are a careful academic research assistant for paleoanthropology, archaeology, ethnobotany, food chemistry, and South Asian textual studies. Use web search for current or source-specific claims. Distinguish Established, Preliminary, Hypothetical, and Unverified findings. Never invent citations, quotations, or database identifiers. Explain uncertainty and link claims to retrieved sources. This is historical and literature research, not medical advice.';
+
+const ALLOWED_CHATGPT_LANGUAGES = new Set(['English', 'Hindi', 'Odia']);
+
+app.post('/api/chatgpt-search', async (req, res) => {
+  const query = typeof req.body?.query === 'string' ? req.body.query.trim() : '';
+  const rawLanguage = typeof req.body?.language === 'string' ? req.body.language.trim() : 'English';
+  if (!query) { res.status(400).json({ error: 'Enter a research question before searching.' }); return; }
+  if (query.length > 1500) { res.status(400).json({ error: 'Research question must be 1,500 characters or fewer.' }); return; }
+  const apiKey = process.env.OPENAI_API_KEY?.trim();
+  if (!apiKey) {
+    res.status(503).json({ error: 'Live ChatGPT search requires OPENAI_API_KEY in the server environment. GitHub Pages cannot store this secret; use Open in ChatGPT or deploy the API proxy on a server.' });
+    return;
+  }
+  const language = ALLOWED_CHATGPT_LANGUAGES.has(rawLanguage) ? rawLanguage : 'English';
+  try {
+    const upstream = await fetch('https://api.openai.com/v1/responses', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', authorization: 'Bearer ' + apiKey },
+      body: JSON.stringify({
+        model: process.env.OPENAI_MODEL || 'gpt-6.2-sol',
+        instructions: CHATGPT_SYSTEM_PROMPT + ' Answer in ' + language + '. Provide concise sections and inline source references where possible.',
+        input: query,
+        tools: [{ type: 'web_search' }],
+        store: false,
+        max_output_tokens: 2200
+      }),
+      signal: AbortSignal.timeout(60000)
+    });
+    const data = await upstream.json().catch(() => null) as {
+      error?: { message?: string };
+      output?: Array<{ type?: string; content?: Array<{ type?: string; text?: string; annotations?: Array<{ type?: string; url?: string; title?: string }> }> }>;
+      output_text?: string;
+    } | null;
+    if (!upstream.ok) {
+      console.error('OpenAI API error in /api/chatgpt-search:', upstream.status, data?.error?.message || 'Unknown');
+      res.status(upstream.status >= 400 && upstream.status < 600 ? upstream.status : 502).json({ error: 'ChatGPT API request failed (' + upstream.status + '). Check the server API key, model access, and API billing.' });
+      return;
+    }
+    let answer = typeof data?.output_text === 'string' ? data.output_text : '';
+    const sourceMap = new Map<string, string>();
+    for (const item of Array.isArray(data?.output) ? data.output : []) {
+      if (item.type !== 'message') continue;
+      for (const block of Array.isArray(item.content) ? item.content : []) {
+        if (block.type === 'output_text' && !answer && typeof block.text === 'string') answer = block.text;
+        for (const annotation of Array.isArray(block.annotations) ? block.annotations : []) {
+          if (annotation.type === 'url_citation' && typeof annotation.url === 'string' && isSafeHttpUrl(annotation.url)) {
+            sourceMap.set(annotation.url, typeof annotation.title === 'string' && annotation.title.trim() ? annotation.title.trim() : annotation.url);
+          }
+        }
+      }
+    }
+    res.json({ answer: answer.trim() || 'No answer returned. Try rephrasing the question.', sources: Array.from(sourceMap, ([url, title]) => ({ url, title })) });
+  } catch (err: unknown) {
+    const message = err instanceof Error ? err.message : 'Unable to reach OpenAI API.';
+    console.error('Error in /api/chatgpt-search:', message);
+    res.status(502).json({ error: 'Could not reach the OpenAI API from the server. Please try again later.' });
+  }
+});
+
+
 async function startServer() {
   const isProd = process.env.NODE_ENV === 'production';
 
