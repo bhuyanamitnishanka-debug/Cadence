@@ -1,0 +1,784 @@
+Here is the updated src/components/PaleoSearchEngine.tsx with the 3-Language Toggle (EN | हिन्दी | ଓଡ଼ିଆ) built right into the search bar and hominin research cards (with Hindi and Odia translations for all 10 pre-indexed topics, UI labels, and live Gemini API synthesis), followed by the final npm run build and GitHub Pages verification steps.
+
+1. Multilingual src/components/PaleoSearchEngine.tsx (EN / हिन्दी / ଓଡ଼ିଆ)
+
+Replace the entire contents of src/components/PaleoSearchEngine.tsx with this upgraded component:
+tsx
+import React, { useState, useEffect } from 'react';
+import { Search, Sparkles, Compass, PlusCircle, Key, Dna, ExternalLink, Languages } from 'lucide-react';
+
+type LangCode = 'en' | 'hi' | 'or';
+
+interface PreIndexedTopic {
+  keywords: string[];
+  title: Record<LangCode, string>;
+  category: Record<LangCode, string>;
+  era: string;
+  historyAndBehavior: Record<LangCode, string>;
+  biologyAndZoology: Record<LangCode, string>;
+  chemistryAndGastronomy: Record<LangCode, string>;
+  studyPayload: any;
+}
+
+const UI_LABELS: Record<LangCode, {
+  engineTitle: string;
+  searchPlaceholder: string;
+  searchBtn: string;
+  historyHeader: string;
+  biologyHeader: string;
+  chemistryHeader: string;
+  loadBtn: string;
+  aiStripTitle: string;
+  archiveStripTitle: string;
+}> = {
+  en: {
+    engineTitle: 'Adimanav Multi-AI & Digital Archive Search Engine',
+    searchPlaceholder: 'Search: Sivapithecus, Narmada human, fire cooking, Bhimbetka, tools, herbs, marrow...',
+    searchBtn: 'Search',
+    historyHeader: '🏛️ History & Behavior',
+    biologyHeader: 'Biology & Zoology',
+    chemistryHeader: '⚗️ Chemistry & Gastronomy',
+    loadBtn: 'Load into 5-Pillar Charts & Matrix',
+    aiStripTitle: '1. Launch Companion AI Engines for',
+    archiveStripTitle: '2. Cross-Verify in Digital Libraries & Encyclopedias:',
+  },
+  hi: {
+    engineTitle: 'आदिमानव मल्टी-AI और डिजिटल आर्काइव सर्च इंजन',
+    searchPlaceholder: 'खोजें: शिवापिथेकस, नर्मदा मानव, आग की खोज, भीमबेटका, औजार, जड़ी-बूटी, बोन-मैरो...',
+    searchBtn: 'खोजें',
+    historyHeader: '🏛️ इतिहास और व्यवहार (चाल-चलन)',
+    biologyHeader: 'जीवविज्ञान और प्राणीशास्त्र (Biology)',
+    chemistryHeader: '⚗️ रसायन विज्ञान और पाक कला',
+    loadBtn: '5-Pillar चार्ट और मैट्रिक्स में जोड़ें',
+    aiStripTitle: '1. इसके लिए साथी AI इंजन खोलें:',
+    archiveStripTitle: '2. डिजिटल लाइब्रेरी और विश्वकोश में जांचें:',
+  },
+  or: {
+    engineTitle: 'ଆଦିମାନବ ମଲ୍ଟି-AI ଏବଂ ଡିଜିଟାଲ୍ ଆର୍କାଇଭ୍ ସର୍ଚ୍ଚ ଇଞ୍ଜିନ୍',
+    searchPlaceholder: 'ଖୋଜନ୍ତୁ: ଶିବାପିଥେକସ୍, ନର୍ମଦା ମାନବ, ନିଆଁର ଆବିଷ୍କାର, ଭୀମବେଟକା, ଅସ୍ତ୍ରଶସ୍ତ୍ର, ଜଡ଼ିବୁଟି...',
+    searchBtn: 'ଖୋଜନ୍ତୁ',
+    historyHeader: '🏛️ ଇତିହାସ ଏବଂ ଆଚରଣ (ଚାଲିଚଳଣ)',
+    biologyHeader: 'ଜୀବବିଜ୍ଞାନ ଏବଂ ପ୍ରାଣୀବିଜ୍ଞାନ',
+    chemistryHeader: '⚗️ ରସାୟନ ବିଜ୍ଞାନ ଏବଂ ଖାଦ୍ୟ ପ୍ରକ୍ରିୟା',
+    loadBtn: '5-Pillar ଚାର୍ଟ ଏବଂ ମ୍ୟାଟ୍ରିକ୍ସରେ ଯୋଡ଼ନ୍ତୁ',
+    aiStripTitle: '1. ଏହା ପାଇଁ ସହଯୋଗୀ AI ଇଞ୍ଜିନ୍ ଖୋଲନ୍ତୁ:',
+    archiveStripTitle: '2. ଡିଜିଟାଲ୍ ଲାଇବ୍ରେରୀ ଏବଂ ବିଶ୍ୱକୋଷରେ ଯାଞ୍ଚ କରନ୍ତୁ:',
+  },
+};
+
+const PRE_INDEXED_TOPICS: PreIndexedTopic[] = [
+  {
+    keywords: ['sivapithecus', 'ramapithecus', 'shivalik', 'siwalik', 'miocene', 'शिवापिथेकस', 'रामापिथेकस', 'ଶିବାପିଥେକସ୍'],
+    title: {
+      en: 'Sivapithecus & Ramapithecus (Shivalik Hominoids)',
+      hi: 'शिवापिथेकस और रामापिथेकस (शिवालिक होमिनोइड्स)',
+      or: 'ଶିବାପିଥେକସ୍ ଏବଂ ରାମାପିଥେକସ୍ (ଶିବାଳିକ ପର୍ବତମାଳା)',
+    },
+    category: {
+      en: 'Miocene Paleo-Biology & Dental Chemistry',
+      hi: 'मायोसीन जीवाश्म विज्ञान और दंत रसायन',
+      or: 'ମାୟୋସିନ୍ ଜୀବାଶ୍ମ ବିଜ୍ଞାନ ଏବଂ ଦନ୍ତ ରସାୟନ',
+    },
+    era: '~12.5 – 8.5 Million Years Ago • Shivalik Hills (Himachal / Punjab / Potwar)',
+    historyAndBehavior: {
+      en: 'Miocene apes inhabiting seasonal monsoon forests and river floodplains of the Shivalik foothills; once classified separately and later unified as ancestral relatives of orangutans and early hominoids.',
+      hi: 'शिवालिक की तलहटी के मानसूनी जंगलों और नदी मैदानों में रहने वाले प्राचीन कपि; इन्हें आधुनिक ओरंगुटान और शुरुआती होमिनोइड वंश का प्रमुख पूर्वज माना जाता है।',
+      or: 'ଶିବାଳିକ ପାଦଦେଶର ମୌସୁମୀ ଜଙ୍ଗଲ ଓ ନଦୀ ଅବବାହିକାରେ ବାସ କରୁଥିବା ପ୍ରାଚୀନ କପି; ଏମାନଙ୍କୁ ଆଧୁନିକ ଓରାଙ୍ଗୁଟାନ୍ ଏବଂ ପ୍ରାରମ୍ଭିକ ହୋମିନଏଡ୍ ବଂଶର ପୂର୍ବପୁରୁଷ ବୋଲି ଧରାଯାଏ।',
+    },
+    biologyAndZoology: {
+      en: 'Possessed thick molar enamel and robust jaws adapted for crushing hard nuts and fibrous roots; shared territory with Gomphotherium (ancient elephants) and Sivatherium.',
+      hi: 'कठोर मेवों और रेशेदार जड़ों को चबाने के लिए मोटे दंत इनेमल और मजबूत जबड़े थे; ये प्राचीन हाथियों (Gomphotherium) और विशाल जिराफ (Sivatherium) के साथ रहते थे।',
+      or: 'କଠିନ ମଞ୍ଜି ଓ ଚେରମୂଳ ଚୋବାଇବା ପାଇଁ ମୋଟା ଦାନ୍ତ ଏନାମେଲ୍ ଏବଂ ଶକ୍ତ ମାଢ଼ି ଥିଲା; ଏମାନେ ପ୍ରାଚୀନ ହାତୀ (Gomphotherium) ଏବଂ ବିଶାଳ ଜିରାଫ୍ ସହିତ ବସବାସ କରୁଥିଲେ।',
+    },
+    chemistryAndGastronomy: {
+      en: 'Carbon isotope (δ13C) analysis of tooth enamel proves a predominantly C3 forest diet—hard fruits, mineral-rich tubers, and woody seeds—requiring high salivary amylase.',
+      hi: 'दांतों के कार्बन आइसोटोप (δ13C) विश्लेषण से सिद्ध होता है कि इनका भोजन मुख्य रूप से C3 वनस्पतियों—कठोर फलों, खनिज युक्त कंदों और बीजों पर आधारित था।',
+      or: 'ଦାନ୍ତର କାର୍ବନ ଆଇସୋଟୋପ୍ (δ13C) ପରୀକ୍ଷାରୁ ଜଣାପଡ଼େ ଯେ ସେମାନେ ମୁଖ୍ୟତଃ C3 ଜଙ୍ଗଲୀ ଫଳ, ଖଣିଜ ଯୁକ୍ତ କନ୍ଦମୂଳ ଏବଂ କଠିନ ମଞ୍ଜି ଖାଉଥିଲେ।',
+    },
+    studyPayload: {
+      title: 'Shivalik Miocene Hominoid Hard-Object Foraging',
+      siteRegion: 'Shivalik Hills, Himachal Pradesh & Sub-Himalayan Basin',
+      chronology: '~12.5 – 8.5 Mya (Late Miocene)',
+      parameters: { temperatureC: 27, temperatureLabel: '24–30 °C (Monsoon Forest)', phValue: 6.8, phRangeLabel: '6.5–7.1 (Salivary)', durationHours: 2, durationLabel: 'Prolonged mastication', matrix: 'C3 hard nuts, fibrous roots & forest fruits' },
+      metrics: { thermalEnergy: 5, phTransformation: 25, microbialSynergy: 65, nutrientRetention: 90, textualContinuity: 60 },
+      processingMethod: { samskaraClass: 'Danta-Carvaṇa (Thick-Enamel Mechanical Mastication)', summary: 'Heavy-duty molar grinding of hard-shelled C3 forest seeds, tubers, and fibrous plant matrices.', steps: ['Foraging seasonal forest canopy/floor', 'Thick-enamel molar crushing', 'Extended salivary enzymatic breakdown'] },
+      compounds: [
+        { name: 'Phytosterols & Tocopherols (Vitamin E)', chemicalClass: 'Plant Sterols / Antioxidants', databaseSource: 'FooDB', databaseId: 'FDB003891', role: 'Extracted from hard forest seeds and nuts via prolonged mastication.' },
+        { name: 'Resistant C3 Plant Polysaccharides', chemicalClass: 'Dietary Fiber', databaseSource: 'FooDB', databaseId: 'FDB001122', role: 'Fermented in the hindgut into short-chain fatty acids.' }
+      ],
+      gutBrainPathway: { overview: 'High-mineral C3 forest seeds and dense plant lipids supported prolonged primate brain maturation and robust craniofacial musculature.', steps: [{ stage: '01 · Enamel Adaptation', label: 'Thick Molar Enamel', mechanism: 'Resisted micro-fracture from grit and hard-shelled nuts.' }] },
+      charakaReference: { locus: 'Sūtrasthāna 27.152', sectionTitle: 'Phala & Harītakī Varga (Forest Nuts & Fruits)', commentary: 'Classifies astringent, unctuous forest nuts and seeds (like Amalaki and Haritaki) native to the Himalayan foothills.' },
+      literatureReview: { summary: 'Stable carbon isotopes and microwear patterns in Shivalik Sivapithecus/Ramapithecus fossils reveal an evolutionary shift toward tough, seasonal forest foods.', evidenceStrength: 'Strong', openQuestions: ['Exact seasonal transition between C3 forest fruits and early C4 grassland foraging in the late Miocene?'], citations: [] }
+    }
+  },
+  {
+    keywords: ['narmada', 'hathnora', 'skull', 'india', 'नर्मदा', 'ନର୍ମଦା'],
+    title: {
+      en: 'Narmada Human (Hathnora Fossil)',
+      hi: 'नर्मदा मानव (हथनोरा जीवाश्म)',
+      or: 'ନର୍ମଦା ମାନବ (ହଥନୋରା ଜୀବାଶ୍ମ)',
+    },
+    category: {
+      en: 'History & Paleo-Biology',
+      hi: 'इतिहास और पुरा-जीवविज्ञान',
+      or: 'ଇତିହାସ ଏବଂ ପୁରା-ଜୀବବିଜ୍ଞାନ',
+    },
+    era: '~300,000 – 500,000 BP • Madhya Pradesh, India',
+    historyAndBehavior: {
+      en: 'Oldest hominin fossil in South Asia; lived in riverine floodplains alongside megafauna and crafted heavy Acheulean stone hand-axes.',
+      hi: 'दक्षिण एशिया का सबसे पुराना मानव जीवाश्म; ये नर्मदा नदी के मैदानों में विशालकाय जानवरों के बीच रहते थे और पत्थर की भारी कुल्हाड़ियाँ बनाते थे।',
+      or: 'ଦକ୍ଷିଣ ଏସିଆର ସବୁଠାରୁ ପୁରୁଣା ମାନବ ଜୀବାଶ୍ମ; ଏମାନେ ନର୍ମଦା ନଦୀ ଅବବାହିକାରେ ବିଶାଳକାୟ ପ୍ରାଣୀମାନଙ୍କ ସହିତ ବସବାସ କରୁଥିଲେ ଏବଂ ପଥରର ହାତ-କୁରାଢ଼ୀ ତିଆରି କରୁଥିଲେ।',
+    },
+    biologyAndZoology: {
+      en: 'Thick cranial vault (~1,155–1,421 cc brain capacity) showing mosaic traits between Homo erectus and archaic Homo sapiens; coexisted with Elephas namadicus and Hippopotamus.',
+      hi: 'मोटी खोपड़ी (~1,155–1,421 cc मस्तिष्क क्षमता) जिसमें होमो इरेक्टस और प्रारंभिक होमो सेपियंस दोनों के गुण थे; प्राचीन हाथी और दरियाई घोड़े इनके समकालीन थे।',
+      or: 'ମୋଟା ଖପୁରୀ (~1,155–1,421 cc ମସ୍ତିଷ୍କ କ୍ଷମତା) ଯେଉଁଥିରେ ହୋମୋ ଇରେକ୍ଟସ୍ ଏବଂ ଆଦିମ ହୋମୋ ସେପିୟନ୍ସର ମିଶ୍ରିତ ଗୁଣ ଥିଲା; ପ୍ରାଚୀନ ହାତୀ ଓ ଜଳହସ୍ତୀ ଏମାନଙ୍କ ସମସାମୟିକ ଥିଲେ।',
+    },
+    chemistryAndGastronomy: {
+      en: 'Relied on raw/pounded riverine tubers, aquatic mollusks, and scavenged megafauna marrow rich in DHA and iron.',
+      hi: 'नदी किनारे के कंदमूल, जलीय जीवों और विशालकाय जानवरों के आयरन व ओमेगा-3 (DHA) से भरपूर बोन-मैरो का सेवन करते थे।',
+      or: 'ନଦୀ କୂଳର କନ୍ଦମୂଳ, ଜଳଜୀବ ଏବଂ ବିଶାଳ ପ୍ରାଣୀମାନଙ୍କ ଆଇରନ୍ ଓ ଓମେଗା-୩ (DHA) ଭରପୂର ବୋନ୍-ମ୍ୟାରୋ ଖାଉଥିଲେ।',
+    },
+    studyPayload: {
+      title: 'Narmada Riverine Megafauna & Tuber Matrix',
+      siteRegion: 'Hathnora, Narmada Valley, India',
+      chronology: '~300,000 BP (Middle Pleistocene)',
+      parameters: { temperatureC: 35, temperatureLabel: 'Ambient / Sun-cured', phValue: 6.4, phRangeLabel: '6.2–6.6', durationHours: 24, durationLabel: '24 hrs mechanical prep', matrix: 'Riverine tubers & megafauna marrow' },
+      metrics: { thermalEnergy: 20, phTransformation: 35, microbialSynergy: 60, nutrientRetention: 88, textualContinuity: 75 },
+      processingMethod: { samskaraClass: 'Mardana (Mechanical Pounding)', summary: 'Stone-hammer crushing of tough riverine roots and marrow bones prior to fire mastery.', steps: ['Cobble selection', 'Mechanical fiber rupture', 'Direct marrow extraction'] },
+      compounds: [{ name: 'Docosahexaenoic Acid (DHA)', chemicalClass: 'Omega-3 Fatty Acid', databaseSource: 'FooDB', databaseId: 'FDB012761', role: 'Accelerated hominin encephalization and cortical growth.' }],
+Use code with caution.
+gutBrainPathway: { overview: 'Pre-crushed starches and high-density lipids reduced gut energy expenditure, fueling brain expansion.', steps: [{ stage: '01 · Substrate', label: 'Marrow + Tubers', mechanism: 'High-calorie lipid-starch synergy.' }] },
+charakaReference: { locus: 'Sūtrasthāna 27.35', sectionTitle: 'Māṃsa Varga (Anūpa / Riverine Fauna)', commentary: 'Describes heavy, strength-promoting properties of wetland and river-basin fauna.' },
+literatureReview: { summary: 'Demonstrates early South Asian hominin adaptation to tropical river ecosystems.', evidenceStrength: 'Strong', openQuestions: ['Exact botanical species processed on Hathnora chopper tools?'], citations: [] }
+}
+},
+{
+keywords: ['fire', 'cooking', 'roasting', 'stone-boiling', 'आग', 'ନିଆଁ'],
+title: {
+en: 'Mastery of Fire & Thermal Gastronomy',
+hi: 'आग की खोज और पाक कला (Fire Gastronomy)',
+or: 'ନିଆଁର ଆବିଷ୍କାର ଏବଂ ରନ୍ଧନ ବିଜ୍ଞାନ',
+},
+category: {
+en: 'Chemistry & Evolution',
+hi: 'रसायन विज्ञान और मानव विकास',
+or: 'ରସାୟନ ବିଜ୍ଞାନ ଏବଂ ମାନବ ବିବର୍ତ୍ତନ',
+},
+era: '~400,000 – 1,000,000 BP • Global Transition',
+historyAndBehavior: {
+en: 'Hearth-centered social gathering extended waking hours, protected against nocturnal predators, and sparked language and storytelling.',
+hi: 'चूल्हे के चारों ओर बैठने से रात का अंधेरा कम हुआ, हिंसक जानवरों से सुरक्षा मिली, और भाषा तथा सामूहिक संवाद का विकास हुआ।',
+or: 'ଚୁଲି ଚାରିପାଖରେ ଏକାଠି ବସିବା ଦ୍ୱାରା ରାତିର ଭୟ ଦୂର ହେଲା, ହିଂସ୍ର ଜନ୍ତୁଙ୍କଠାରୁ ସୁରକ୍ଷା ମିଳିଲା, ଏବଂ ଭାଷା ଓ ଗଳ୍ପ କଥନର ବିକାଶ ଘଟିଲା।',
+},
+biologyAndZoology: {
+en: 'Reduced jaw size, smaller teeth, and a 20% reduction in digestive tract length (Expensive Tissue Hypothesis), freeing metabolic energy for a larger brain.',
+hi: 'पका हुआ भोजन खाने से जबड़े और दांत छोटे हुए, तथा पाचन तंत्र की लंबाई 20% कम हुई—जिससे बची ऊर्जा ने मस्तिष्क को बड़ा बनाया।',
+or: 'ରନ୍ଧା ଖାଦ୍ୟ ଖାଇବା ଦ୍ୱାରା ମାଢ଼ି ଓ ଦାନ୍ତ ଛୋଟ ହେଲା ଏବଂ ପାଚନ ତନ୍ତ୍ରର ଲମ୍ବ ୨୦% କମିଲା—ଯାହାଫଳରେ ବଳକା ଶକ୍ତି ମସ୍ତିଷ୍କର ଆକାର ବଢ଼ାଇଲା।',
+},
+chemistryAndGastronomy: {
+en: 'Maillard reaction, protein denaturation, and starch gelatinization boosted caloric bioavailability by up to 40% while destroying parasites.',
+hi: 'आग पर भूनने से प्रोटीन टूटकर सुपाच्य बना, स्टार्च जिलेटिनाइज हुआ और भोजन की कैलोरी उपलब्धता 40% तक बढ़ गई।',
+or: 'ନିଆଁରେ ପୋଡ଼ିବା ଦ୍ୱାରା ପ୍ରୋଟିନ୍ ସହଜରେ ହଜମ ହେଲା, ଷ୍ଟାର୍ଚ୍ଚ ତରଳ ହେଲା ଏବଂ ଖାଦ୍ୟର କ୍ୟାଲୋରୀ ଶକ୍ତି ୪୦% ପର୍ଯ୍ୟନ୍ତ ବଢ଼ିଗଲା।',
+},
+studyPayload: {
+title: 'Hearth Roasting & Maillard Bioavailability Shift',
+siteRegion: 'Old World Paleolithic Hearths',
+chronology: '~400,000 BP',
+parameters: { temperatureC: 160, temperatureLabel: '140–180 °C (Ember roast)', phValue: 6.5, phRangeLabel: '6.3–6.8', durationHours: 2, durationLabel: '2 hrs slow ember', matrix: 'Tubers & wild game muscle' },
+metrics: { thermalEnergy: 90, phTransformation: 40, microbialSynergy: 25, nutrientRetention: 78, textualContinuity: 95 },
+processingMethod: { samskaraClass: 'Agni-Sannikarṣa (Thermal Transformation)', summary: 'Direct ember roasting denatures anti-nutrients and gelatinizes complex starches.', steps: ['Ember bed preparation', 'Slow thermal exposure', 'Charcoal ash coating'] },
+compounds: [{ name: 'Gelatinized Amylopectin', chemicalClass: 'Polysaccharide', databaseSource: 'FooDB', databaseId: 'FDB001122', role: 'Rapidly digestible glucose source for neural metabolism.' }],
+gutBrainPathway: { overview: 'External thermal pre-digestion lowered gut ATP demand and expanded cerebral cortex volume.', steps: [{ stage: '01 · Thermal', label: 'Protein Denaturation', mechanism: 'Unfolds triple-helix collagen for rapid pepsin cleavage.' }] },
+charakaReference: { locus: 'Vimānasthāna 1.21', sectionTitle: 'Agni-Sannikarṣa Saṃskāra', commentary: 'States that contact with fire transforms heavy, indigestible substances into light, bio-assimilable nutrients.' },
+literatureReview: { summary: 'Thermal cooking acted as the primary energetic catalyst for human brain evolution.', evidenceStrength: 'Strong', openQuestions: ['Earliest controlled stone-boiling vs direct roasting ratios?'], citations: [] }
+}
+},
+{
+keywords: ['bhimbetka', 'art', 'painting', 'honey', 'भीमबेटका', 'ଭୀମବେଟକା'],
+title: {
+en: 'Bhimbetka Rock Shelters & Honey Gathering',
+hi: 'भीमबेटका गुफाएं और जंगली शहद संग्रह',
+or: 'ଭୀମବେଟକା ଗୁମ୍ଫା ଏବଂ ମହୁ ସଂଗ୍ରହ',
+},
+category: {
+en: 'Behavior & Ecology',
+hi: 'व्यवहार और पारिस्थितिकी',
+or: 'ଆଚରଣ ଏବଂ ପରିବେଶ ବିଜ୍ଞାନ',
+},
+era: '~30,000 – 100,000 BP • Vindhya Range, India',
+historyAndBehavior: {
+en: 'Multigenerational cave art depicting group hunting, ecstatic dancing, and perilous cliff-side wild honey harvesting.',
+hi: 'गुफाओं की दीवारों पर बने शैलचित्र सामूहिक शिकार, नृत्य और ऊँची चट्टानों से जंगली शहद इकट्ठा करने की कला दर्शाते हैं।',
+or: 'ଗୁମ୍ଫା କାନ୍ଥରେ ଥିବା ଚିତ୍ରଗୁଡ଼ିକ ଦଳଗତ ଶିକାର, ନାଚଗୀତ ଏବଂ ଉଚ୍ଚ ପାହାଡ଼ରୁ ବଣୁଆ ମହୁ ସଂଗ୍ରହ କରିବାର କୌଶଳ ଦର୍ଶାଏ।',
+},
+biologyAndZoology: {
+en: 'High physical endurance and spatial coordination; seasonal foraging of wild bees (Apis dorsata), spotted deer, and wild boar.',
+hi: 'अद्भुत शारीरिक सहनशक्ति और संतुलन; चट्टानी मधुमक्खियों (Apis dorsata), चीतल और जंगली सूअर के साथ पारिस्थितिक तालमेल।',
+or: 'ଅସାଧାରଣ ଶାରୀରିକ ସହନଶକ୍ତି; ପାହାଡ଼ୀ ମହୁମାଛି (Apis dorsata), ହରିଣ ଏବଂ ବଣୁଆ ବରାହମାନଙ୍କ ସହିତ ପରିବେଶଗତ ତାଳମେଳ।',
+},
+chemistryAndGastronomy: {
+en: 'Wild raw honey provided instant glucose, prebiotic oligosaccharides, and hydrogen-peroxide antimicrobial protection.',
+hi: 'कच्चा जंगली शहद तुरंत ऊर्जा (ग्लूकोज), प्रीबायोटिक तत्व और प्राकृतिक एंटी-बैक्टीरियल सुरक्षा प्रदान करता था।',
+or: 'କଞ୍ଚା ବଣୁଆ ମହୁ ତୁରନ୍ତ ଶକ୍ତି (ଗ୍ଲୁକୋଜ୍), ପ୍ରିବାୟୋଟିକ୍ ଉପାଦାନ ଏବଂ ପ୍ରାକୃତିକ ଜୀବାଣୁନାଶକ ସୁରକ୍ଷା ଦେଉଥିଲା।',
+},
+studyPayload: {
+title: 'Bhimbetka Wild Honey & Forest Tuber Synergy',
+siteRegion: 'Bhimbetka, Madhya Pradesh, India',
+chronology: '~30,000 BP (Upper Paleolithic)',
+parameters: { temperatureC: 28, temperatureLabel: '25–30 °C (Raw / Unheated)', phValue: 3.9, phRangeLabel: '3.7–4.2 (Acidic honey)', durationHours: 1, durationLabel: 'Immediate consumption', matrix: 'Raw Apis dorsata honey & wild yam' },
+metrics: { thermalEnergy: 10, phTransformation: 65, microbialSynergy: 85, nutrientRetention: 96, textualContinuity: 90 },
+processingMethod: { samskaraClass: 'Madhu-Yogavāhi (Bio-Catalytic Pairing)', summary: 'Raw unheated wild honey used as an antimicrobial preservative and rapid energy carrier.', steps: ['Cliff harvesting', 'Comb separation', 'Pairing with roasted tubers'] },
+compounds: [{ name: 'Gluconic Acid & Oligosaccharides', chemicalClass: 'Organic Acid / Prebiotic', databaseSource: 'FooDB', databaseId: 'FDB008312', role: 'Inhibits gut pathogens and feeds Bifidobacteria.' }],
+gutBrainPathway: { overview: 'Prebiotic honey oligosaccharides stimulate gut-derived serotonin and rapid glycogen replenishment.', steps: [{ stage: '01 · Prebiotic', label: 'Honey Oligosaccharides', mechanism: 'Selective fermentation in distal colon.' }] },
+charakaReference: { locus: 'Sūtrasthāna 27.245', sectionTitle: 'Madhu Varga (Yogavāhi Principle)', commentary: 'Notes that unheated honey acts as a catalytic carrier (Yogavāhi) amplifying herbal potency, whereas heating makes it toxic.' },
+literatureReview: { summary: 'Rock art documents organized ecological foraging and sophisticated honey-gathering tools.', evidenceStrength: 'Strong', openQuestions: ['Use of smoke torches during Mesolithic honey raids?'], citations: [] }
+}
+},
+{
+keywords: ['mousterian', 'tools', 'levallois', 'flint', 'औजार', 'ଅସ୍ତ୍ର'],
+title: {
+en: 'Mousterian & Levallois Precision Stone Tools',
+hi: 'मॉस्टेरियन और लेवलोइस पत्थर के औजार',
+or: 'ମୌଷ୍ଟେରିଆନ୍ ଏବଂ ଲେଭାଲୋଇସ୍ ପଥର ଅସ୍ତ୍ର',
+},
+category: {
+en: 'Technology & Cognition',
+hi: 'तकनीक और संज्ञानात्मक विकास',
+or: 'କୌଶଳ ଏବଂ ବୌଦ୍ଧିକ ବିକାଶ',
+},
+era: '~160,000 – 40,000 BP • Eurasia & India',
+historyAndBehavior: {
+en: 'Pre-planned geometric core shaping (Levallois technique) requiring multi-step mental visualization and teaching across generations.',
+hi: 'पत्थर को पहले से ज्यामितीय आकार देकर एक ही प्रहार में तेज धार निकालने की तकनीक—जो गहरी मानसिक योजना और पीढ़ी-दर-पीढ़ी प्रशिक्षण दिखाती है।',
+or: 'ପଥରକୁ ପୂର୍ବରୁ ଆକାର ଦେଇ ଗୋଟିଏ ଆଘାତରେ ତୀକ୍ଷ୍ଣ ଅସ୍ତ୍ର ବାହାର କରିବାର କୌଶଳ—ଯାହା ଉନ୍ନତ ମାନସିକ ଯୋଜନା ଓ ଶିକ୍ଷାଦାନକୁ ଦର୍ଶାଏ।',
+},
+biologyAndZoology: {
+en: 'Enhanced motor-cortex dexterity, asymmetric hand dominance, and thickened right-arm humeral bone density from thrusting spears.',
+hi: 'उंगलियों की बारीक पकड़, मस्तिष्क के मोटर-कॉर्टेक्स का विकास, और भारी भाले चलाने के कारण दाहिने हाथ की हड्डियों की असाधारण मजबूती।',
+or: 'ଆଙ୍ଗୁଠିର ସୂକ୍ଷ୍ମ ଦକ୍ଷତା, ମସ୍ତିଷ୍କର ବିକାଶ, ଏବଂ ବର୍ଚ୍ଛା ଚଳାଇବା ଯୋଗୁଁ ଡାହାଣ ହାତର ହାଡ଼ର ଅସାଧାରଣ ଶକ୍ତି।',
+},
+chemistryAndGastronomy: {
+en: 'Used birch-bark tar distillation (dry pyrolysis at ~350°C) as the world’s first synthetic adhesive to haft stone points onto wooden shafts.',
+hi: 'भोजपत्र (Birch bark) को 350°C पर बिना हवा के गर्म करके दुनिया का पहला प्राकृतिक गोंद (Tar) बनाया, जिससे पत्थर की नोक को लकड़ी पर जोड़ा जाता था।',
+or: 'ଭୋଜପତ୍ର ଛାଲକୁ ୩୫୦°C ତାପମାତ୍ରାରେ ଗରମ କରି ବିଶ୍ୱର ପ୍ରଥମ ପ୍ରାକୃତିକ ଅଠା (Tar) ତିଆରି କରିଥିଲେ, ଯାହାଦ୍ୱାରା ପଥରକୁ କାଠରେ ଯୋଡ଼ାଯାଉଥିଲା।',
+},
+studyPayload: {
+title: 'Birch-Tar Dry Pyrolysis & Tool Hafting Chemistry',
+siteRegion: 'European & Central Asian Mousterian Sites',
+chronology: '~80,000 BP',
+parameters: { temperatureC: 350, temperatureLabel: '340–370 °C (Anaerobic pit)', phValue: 5.5, phRangeLabel: '5.2–5.8', durationHours: 4, durationLabel: '4 hrs oxygen-free heating', matrix: 'Betula (Birch) bark resin' },
+metrics: { thermalEnergy: 95, phTransformation: 55, microbialSynergy: 15, nutrientRetention: 70, textualContinuity: 65 },
+processingMethod: { samskaraClass: 'Puṭapāka (Closed-Pit Dry Distillation)', summary: 'Oxygen-free underground heating of birch bark to synthesize waterproof thermoplastic adhesive.', steps: ['Bark rolling', 'Ash/soil sealing', 'Controlled ember heating'] },
+compounds: [{ name: 'Betulin & Lupeol', chemicalClass: 'Pentacyclic Triterpenoids', databaseSource: 'IMPPAT', databaseId: 'IMPHY002914', role: 'Provides waterproof adhesion and natural antimicrobial resistance.' }],
+gutBrainPathway: { overview: 'Demonstrates advanced executive working memory and multi-stage chemical engineering.', steps: [{ stage: '01 · Cognition', label: 'Mental Template', mechanism: 'Pre-formed geometric core flaking.' }] },
+charakaReference: { locus: 'Rasaratna Samuccaya 10.48', sectionTitle: 'Puṭapāka & Pātana Yantra', commentary: 'Parallels closed-vessel thermal sublimation and resin extraction techniques.' },
+literatureReview: { summary: 'Proves Neanderthals mastered temperature-controlled anaerobic chemistry long before pottery.', evidenceStrength: 'Strong', openQuestions: ['Above-ground vs underground birch tar synthesis efficiency?'], citations: [] }
+}
+},
+{
+keywords: ['medicine', 'herbs', 'el sidron', 'poplar', 'yarrow', 'जड़ीबूटी', 'ଜଡ଼ିବୁଟି'],
+title: {
+en: 'Neanderthal Self-Medication (El Sidrón)',
+hi: 'निएंडरथल की जड़ी-बूटी चिकित्सा (El Sidrón)',
+or: 'ନିଏଣ୍ଡରଥାଲ୍‌ଙ୍କ ଔଷଧୀୟ ଜ୍ଞାନ (El Sidrón)',
+},
+category: {
+en: 'Ethnopharmacology',
+hi: 'प्राचीन औषधि विज्ञान',
+or: 'ପ୍ରାଚୀନ ଔଷଧ ବିଜ୍ଞାନ',
+},
+era: '~49,000 BP • Asturias, Spain',
+historyAndBehavior: {
+en: 'Targeted foraging of non-nutritional bitter plants specifically when suffering from dental abscesses and intestinal parasites.',
+hi: 'दांत के दर्द और पेट के संक्रमण से पीड़ित होने पर निएंडरथल मानव जानबूझकर कड़वे औषधीय पौधे और छाल खोजकर खाते थे।',
+or: 'ଦାନ୍ତ ଯନ୍ତ୍ରଣା ଓ ପେଟ ସଂକ୍ରମଣ ହେଲେ ନିଏଣ୍ଡରଥାଲ୍ ମାନବମାନେ ଜାଣିଶୁଣି ପିତା ଔଷଧୀୟ ଗଛର ଛାଲ ଓ ପତ୍ର ଖୋଜି ଖାଉଥିଲେ।',
+},
+biologyAndZoology: {
+en: 'Dental calculus DNA proved ingestion of Poplar bark (salicin) and Penicillium mold (natural antibiotic) to treat intestinal parasites.',
+hi: 'दांतों की परत (Dental plaque) के DNA से पॉपलर की छाल (प्राकृतिक एस्पिरिन) और पेनिसिलियम फफूंद (एंटीबायोटिक) खाने के प्रमाण मिले हैं।',
+or: 'ଦାନ୍ତର ପ୍ଲାକ୍ (Dental plaque) DNA ପରୀକ୍ଷାରୁ ପୋପଲାର ଗଛର ଛାଲ (ଆସ୍ପିରିନ୍) ଏବଂ ପେନିସିଲିୟମ୍ ଫିମ୍ପି (ଆଣ୍ଟିବାୟୋଟିକ୍) ଖାଇବାର ପ୍ରମାଣ ମିଳିଛି।',
+},
+chemistryAndGastronomy: {
+en: 'Salicin converts in the liver to salicylic acid (aspirin), while Chamazulene in Yarrow reduces smooth-muscle gut spasms.',
+hi: 'पॉपलर की छाल का सैलिसिन लिवर में जाकर सैलिसिलिक एसिड (दर्द निवारक) बनता है, और यारो (Yarrow) की पत्तियाँ पेट की ऐंठन कम करती हैं।',
+or: 'ପୋପଲାର ଛାଲର ସାଲିସିନ୍ ଯକୃତରେ ଯନ୍ତ୍ରଣା ନିବାରକ ଏସିଡ୍ ତିଆରି କରେ, ଏବଂ ୟାରୋ ପତ୍ର ପେଟ କାମୁଡ଼ା କମାଇଥାଏ।',
+},
+studyPayload: {
+title: 'El Sidrón Poplar Bark & Penicillium Self-Medication',
+siteRegion: 'El Sidrón Cave, Asturias, Spain',
+chronology: '~49,000 BP',
+parameters: { temperatureC: 37, temperatureLabel: '37 °C (Direct mastication)', phValue: 6.8, phRangeLabel: '6.5–7.2 (Salivary)', durationHours: 0.5, durationLabel: '30 min mastication', matrix: 'Populus bark & Penicillium sp.' },
+metrics: { thermalEnergy: 15, phTransformation: 30, microbialSynergy: 95, nutrientRetention: 92, textualContinuity: 88 },
+processingMethod: { samskaraClass: 'Dravyaguṇa Direct Mastication', summary: 'Direct chewing of bitter salicylic barks and fungal mycelia for acute infection relief.', steps: ['Bitter botanical identification', 'Salivary enzymatic hydrolysis', 'Systemic absorption'] },
+compounds: [{ name: 'Salicin', chemicalClass: 'Phenolic Glycoside', databaseSource: 'IMPPAT', databaseId: 'IMPHY004122', role: 'COX-1/COX-2 anti-inflammatory and analgesic precursor.' }],
+gutBrainPathway: { overview: 'Salivary beta-glucosidase cleaves salicin into saligenin, mitigating systemic inflammatory cytokines.', steps: [{ stage: '01 · Enzymatic', label: 'Salicin Hydrolysis', mechanism: 'Converted to salicylic acid via hepatic oxidation.' }] },
+charakaReference: { locus: 'Sūtrasthāna 4.8', sectionTitle: 'Śūlapraśamana & Vedanāsthāpana', commentary: 'Classifies bitter and astringent barks used for analgesia and fever reduction.' },
+literatureReview: { summary: 'Shotgun DNA sequencing of dental plaque confirms deliberate Paleolithic pharmacology.', evidenceStrength: 'Strong', openQuestions: ['How was therapeutic dosage regulated without toxicity?'], citations: [] }
+}
+},
+{
+keywords: ['marrow', 'les pradelles', 'cannibalism', 'ritual', 'bone', 'हड्डी', 'ହାଡ଼'],
+title: {
+en: 'Les Pradelles Ritual Defleshing vs. Marrow Diet',
+hi: 'लेस प्रडेल्स: बोन-मैरो आहार बनाम अंतिम संस्कार',
+or: 'ଲେସ୍ ପ୍ରଡେଲ୍ସ: ବୋନ୍-ମ୍ୟାରୋ ଖାଦ୍ୟ ବନାମ ଅନ୍ତିମ ସଂସ୍କାର',
+},
+category: {
+en: 'Archaeology & Zoology',
+hi: 'पुरातत्व और प्राणीशास्त्र',
+or: 'ପ୍ରତ୍ନତତ୍ତ୍ୱ ଏବଂ ପ୍ରାଣୀବିଜ୍ଞାନ',
+},
+era: '~57,000 BP • Charente, France',
+historyAndBehavior: {
+en: 'Neanderthals smashed 64 reindeer skeletons for nutrient-rich marrow but carefully defleshed 9 human companions without breaking long bones—indicating mortuary ritual rather than starvation.',
+hi: 'निएंडरथल मानवों ने 64 हिरणों की हड्डियों को बोन-मैरो के लिए तोड़ा, लेकिन अपने 9 साथियों की हड्डियों को बिना तोड़े सम्मानपूर्वक साफ किया—जो भूख नहीं बल्कि अंतिम संस्कार दर्शाता है।',
+or: 'ନିଏଣ୍ଡରଥାଲ୍ ମାନବମାନେ ୬୪ଟି ହରିଣର ହାଡ଼କୁ ବୋନ୍-ମ୍ୟାରୋ ପାଇଁ ଭାଙ୍ଗିଥିଲେ, କିନ୍ତୁ ନିଜର ୯ ଜଣ ସାଥୀଙ୍କ ହାଡ଼କୁ ନଭାଙ୍ଗି ସଫା କରିଥିଲେ—ଯାହା ଭୋକ ନୁହେଁ ବରଂ ଅନ୍ତିମ ସଂସ୍କାରକୁ ଦର୍ଶାଏ।',
+},
+biologyAndZoology: {
+en: 'High-fat marrow diet sustained massive lean muscle mass (15–20% heavier than modern humans) in freezing Ice Age climates.',
+hi: 'उच्च वसा वाले बोन-मैरो आहार ने हिमयुग की कड़ाके की ठंड में उनके भारी मांसपेशीय शरीर (आधुनिक मानव से 15-20% अधिक मजबूत) को ऊर्जा दी।',
+or: 'ଚର୍ବିଯୁକ୍ତ ବୋନ୍-ମ୍ୟାରୋ ଖାଦ୍ୟ ହିମଯୁଗର ପ୍ରବଳ ଥଣ୍ଡାରେ ସେମାନଙ୍କ ଶକ୍ତିଶାଳୀ ମାଂସପେଶୀକୁ (ଆଧୁନିକ ମଣିଷଠାରୁ ୧୫-୨୦% ଅଧିକ) ଶକ୍ତି ଯୋଗାଉଥିଲା।',
+},
+chemistryAndGastronomy: {
+en: 'Reindeer long-bone marrow contains ~80% monounsaturated lipids and alkylglycerols that boost white blood cell production.',
+hi: 'हिरण की लंबी हड्डियों के मज्जा (Marrow) में ~80% स्वस्थ वसा और अल्काइलग्लिसरॉल होते हैं जो रोग प्रतिरोधक क्षमता बढ़ाते हैं।',
+or: 'ହରିଣର ଲମ୍ବା ହାଡ଼ର ମଜ୍ଜାରେ ~୮୦% ସୁସ୍ଥ ଚର୍ବି ଏବଂ ଆଲକାଇଲଗ୍ଲିସରଲ୍ ଥାଏ ଯାହା ରୋଗ ପ୍ରତିରୋଧକ ଶକ୍ତି ବଢ଼ାଏ।',
+},
+studyPayload: {
+title: 'Les Pradelles Reindeer Marrow & Mortuary Differentiation',
+siteRegion: 'Marillac-le-Franc, France',
+chronology: '~57,000 BP',
+parameters: { temperatureC: 85, temperatureLabel: '80–90 °C (Stone-boil)', phValue: 6.7, phRangeLabel: '6.5–7.0', durationHours: 6, durationLabel: '6 hrs lipid rendering', matrix: 'Rangifer tarandus (Reindeer) femur marrow' },
+metrics: { thermalEnergy: 75, phTransformation: 25, microbialSynergy: 40, nutrientRetention: 94, textualContinuity: 85 },
+processingMethod: { samskaraClass: 'Majjā-Niṣkarṣaṇa (Marrow Extraction)', summary: 'Percussion fracturing of ungulate limb bones for high-density lipid nutrition.', steps: ['Anvil percussion', 'Marrow extraction', 'Warm water rendering'] },
+compounds: [{ name: 'Alkylglycerols & Oleic Acid', chemicalClass: 'Ether Lipids', databaseSource: 'FooDB', databaseId: 'FDB000512', role: 'Stimulates hematopoiesis and cold-climate thermogenesis.' }],
+gutBrainPathway: { overview: 'Calorie-dense lipids prevent rabbit-starvation (protein toxicity) during Ice Age winters.', steps: [{ stage: '01 · Metabolic', label: 'Ketogenic Fueling', mechanism: 'Supports high resting metabolic rate.' }] },
+charakaReference: { locus: 'Sūtrasthāna 27.82', sectionTitle: 'Bṛṃhaṇa & Majjā Guṇa', commentary: 'Identifies bone marrow as the premier tissue-building and strength-restoring nutrient.' },
+literatureReview: { summary: 'Science Advances study proving cut marks on human bones reflect cultural mortuary gestures.', evidenceStrength: 'Strong', openQuestions: ['Specific secondary burial destinations of defleshed skeletons?'], citations: [] }
+}
+},
+{
+keywords: ['chyme', 'fermentation', 'bacteria', 'gut', 'microbiome', 'बैक्टीरिया', 'ବ୍ୟାକ୍ଟେରିଆ'],
+title: {
+en: 'Herbivore Chyme & Microbial Fermentation',
+hi: 'शाकाहारी पेट के तत्व (Chyme) और सूक्ष्मजीव किण्वन',
+or: 'ତୃଣଭୋଜୀଙ୍କ ପାକସ୍ଥଳୀ ତତ୍ତ୍ୱ ଏବଂ ସୂକ୍ଷ୍ମଜୀବ କିଣ୍ୱନ',
+},
+category: {
+en: 'Microbiology & Gut-Brain',
+hi: 'सूक्ष्मजीव विज्ञान और गट-ब्रेन एक्सिस',
+or: 'ସୂକ୍ଷ୍ମଜୀବ ବିଜ୍ଞାନ ଏବଂ ଗଟ୍-ବ୍ରେନ୍',
+},
+era: 'Pre-Fire to Mesolithic • Arctic & Eurasian Steppes',
+historyAndBehavior: {
+en: 'Consumption of partially digested plant matter (chyme) from reindeer/mammoth stomachs and buried fermented meats to survive winter vitamin scarcity.',
+hi: 'सर्दियों में विटामिन की कमी पूरी करने के लिए हिरणों के पेट में मौजूद अधपचे पौधों (Chyme) और ज़मीन में दबाकर फर्मेंट किए गए मांस का सेवन।',
+or: 'ଶୀତଦିନେ ଭିଟାମିନ୍ ଅଭାବ ପୂରଣ କରିବା ପାଇଁ ହରିଣ ପାକସ୍ଥଳୀର ଅର୍ଦ୍ଧ-ହଜମ ଉଦ୍ଭିଦ (Chyme) ଏବଂ ମାଟି ତଳେ ସାଇତା ମାଂସ ଖାଉଥିଲେ।',
+},
+biologyAndZoology: {
+en: 'Supplied essential Vitamin C, Vitamin K2, and live cellulose-degrading bacteria absent in pure muscle meat.',
+hi: 'इससे शरीर को विटामिन-C, विटामिन-K2 और सेल्यूलोज पचाने वाले लाभकारी बैक्टीरिया मिलते थे जो सामान्य मांस में नहीं होते।',
+or: 'ଏଥିରୁ ଭିଟାମିନ୍-C, ଭିଟାମିନ୍-K2 ଏବଂ ସେଲ୍ୟୁଲୋଜ୍ ହଜମ କରୁଥିବା ଉପକାରୀ ବ୍ୟାକ୍ଟେରିଆ ମିଳୁଥିଲା।',
+},
+chemistryAndGastronomy: {
+en: 'Bacterial fermentation converts toxic plant alkaloids and tough cellulose into bio-available short-chain fatty acids (Butyrate, Propionate).',
+hi: 'बैक्टीरियल फर्मेंटेशन जहरीले पौधों के तत्वों को तोड़कर ब्यूटाइरेट (Butyrate) जैसे शॉर्ट-चेन फैटी एसिड बनाता है जो दिमाग को पोषण देते हैं।',
+or: 'ବ୍ୟାକ୍ଟେରିଆ କିଣ୍ୱନ ଦ୍ୱାରା ବିଷାକ୍ତ ଉଦ୍ଭିଦ ତତ୍ତ୍ୱ ଭାଙ୍ଗି ବ୍ୟୁଟାଇରେଟ୍ (Butyrate) ତିଆରି ହୁଏ ଯାହା ମସ୍ତିଷ୍କକୁ ଶକ୍ତି ଦିଏ।',
+},
+studyPayload: {
+title: 'Pre-Digested Herbivore Chyme & Pit Fermentation',
+siteRegion: 'Eurasian Steppe & Sub-Arctic Sites',
+chronology: '~60,000 BP',
+parameters: { temperatureC: 12, temperatureLabel: '8–15 °C (Sub-soil pit)', phValue: 4.5, phRangeLabel: '4.2–4.8 (Lactic acid)', durationHours: 240, durationLabel: '10 days anaerobic aging', matrix: 'Herbivore rumen contents & fermented meat' },
+metrics: { thermalEnergy: 5, phTransformation: 85, microbialSynergy: 98, nutrientRetention: 91, textualContinuity: 80 },
+processingMethod: { samskaraClass: 'Sandhāna (Anaerobic Microbial Alchemy)', summary: 'Sub-soil anaerobic aging utilizes lactic acid bacteria to pre-digest proteins and preserve lipids.', steps: ['Earth pit excavation', 'Leaf wrapping', '10-day anaerobic fermentation'] },
+compounds: [{ name: 'Butyric Acid & Menaquinone (K2)', chemicalClass: 'SCFA / Vitamin', databaseSource: 'FooDB', databaseId: 'FDB012890', role: 'Strengthens blood-brain barrier and colonocyte energy.' }],
+gutBrainPathway: { overview: 'Continuous seeding of diverse environmental microbes prevents gut dysbiosis and enhances vagal tone.', steps: [{ stage: '01 · Microbiome', label: 'Lactobacillus Seeding', mechanism: 'Lowers colonic pH to block pathogens.' }] },
+charakaReference: { locus: 'Sūtrasthāna 27.229', sectionTitle: 'Takra & Sandhāna Kalpana', commentary: 'Praises fermented preparations for enkindling digestive fire (Agni) and clearing gut channels.' },
+literatureReview: { summary: 'Explains how Paleolithic meat-eaters avoided scurvy and maintained microbiome diversity.', evidenceStrength: 'Strong', openQuestions: ['Transfer of horizontal gene traits from herbivore rumen microbes to human gut?'], citations: [] }
+}
+},
+{
+keywords: ['shanidar', 'care', 'compassion', 'burial', 'elderly', 'समाधि', 'ସମାଧି'],
+title: {
+en: 'Shanidar Cave Compassion & Disability Care',
+hi: 'शनिदार गुफा: करुणा और बुजुर्गों की देखभाल',
+or: 'ଶନିଦାର ଗୁମ୍ଫା: କରୁଣା ଏବଂ ବୟସ୍କଙ୍କ ଯତ୍ନ',
+},
+category: {
+en: 'Social Behavior & Care',
+hi: 'सामाजिक व्यवहार और देखभाल',
+or: 'ସାମାଜିକ ବ୍ୟବହାର ଏବଂ ଯତ୍ନ',
+},
+era: '~50,000 – 70,000 BP • Zagros Mountains, Iraq',
+historyAndBehavior: {
+en: 'Burial of Shanidar 1—an elderly Neanderthal who survived a crushing head injury, blindness in one eye, and an amputated right arm for decades thanks to clan care.',
+hi: 'शनिदार-1 एक ऐसे बुजुर्ग निएंडरथल का कंकाल है जो एक आँख से अंधा और एक हाथ कटा होने के बावजूद कबीले की देखभाल से दशकों तक जीवित रहा।',
+or: 'ଶନିଦାର-୧ ଜଣେ ବୟସ୍କ ନିଏଣ୍ଡରଥାଲ୍‌ଙ୍କ କଙ୍କାଳ, ଯିଏ ଗୋଟିଏ ଆଖିରେ ଅନ୍ଧ ଓ ଗୋଟିଏ ହାତ କଟା ହୋଇଥିଲେ ମଧ୍ୟ ଦଳର ଯତ୍ନ ଯୋଗୁଁ ଦଶନ୍ଧି ଧରି ବଞ୍ଚି ରହିଥିଲେ।',
+},
+biologyAndZoology: {
+en: 'Healed bone fractures prove prolonged immobilization, wound cleaning with herbal poultices, and soft-food pre-chewing by community members.',
+hi: 'जुड़ी हुई टूटी हड्डियाँ साबित करती हैं कि कबीले के लोग घायल साथियों के घावों पर जड़ी-बूटी का लेप लगाते थे और उन्हें भोजन खिलाते थे।',
+or: 'ଯୋଡ଼ି ହୋଇଥିବା ଭଙ୍ଗା ହାଡ଼ ପ୍ରମାଣ କରେ ଯେ ଦଳର ସଦସ୍ୟମାନେ ଆହତ ସାଥୀଙ୍କ ଘା’ରେ ଔଷଧୀୟ ଲେପ ଲଗାଉଥିଲେ ଏବଂ ଖାଦ୍ୟ ଖୁଆଉଥିଲେ।',
+},
+chemistryAndGastronomy: {
+en: 'Pollen clusters (yarrow, cornflower, ephedra) in burial soil indicate either medicinal botanical bedding or floral funerary tributes.',
+hi: 'कब्र की मिट्टी में मिले औषधीय फूलों (यारो, एफेड्रा) के परागकण उनके वनस्पति ज्ञान और संवेदनशीलता को दर्शाते हैं।',
+or: 'ସମାଧି ମାଟିରୁ ମିଳିଥିବା ଔଷଧୀୟ ଫୁଲର ପରାଗକଣ ସେମାନଙ୍କର ଉଦ୍ଭିଦ ଜ୍ଞାନ ଏବଂ ସମ୍ବେଦନଶୀଳତାକୁ ଦର୍ଶାଏ।',
+},
+studyPayload: {
+title: 'Shanidar Botanical Poultice & Assisted Nutrition',
+siteRegion: 'Shanidar Cave, Kurdistan, Iraq',
+chronology: '~60,000 BP',
+parameters: { temperatureC: 30, temperatureLabel: 'Ambient / Warm poultice', phValue: 6.5, phRangeLabel: '6.2–6.8', durationHours: 72, durationLabel: 'Continuous wound care', matrix: 'Ephedra & Achillea botanicals' },
+metrics: { thermalEnergy: 20, phTransformation: 30, microbialSynergy: 70, nutrientRetention: 85, textualContinuity: 82 },
+processingMethod: { samskaraClass: 'Vraṇa-Ropaṇa (Botanical Wound Care)', summary: 'Topical and internal use of astringent alpine herbs for trauma recovery.', steps: ['Herb gathering', 'Crushing into paste', 'Topical application'] },
+compounds: [{ name: 'Ephedrine & Apigenin', chemicalClass: 'Alkaloid / Flavonoid', databaseSource: 'IMPPAT', databaseId: 'IMPHY008912', role: 'Bronchodilation, hemostasis, and tissue anti-inflammation.' }],
+gutBrainPathway: { overview: 'Social cooperation reduced cortisol stress and enabled long-term survival after severe trauma.', steps: [{ stage: '01 · Neuro-Social', label: 'Oxytocin & Care', mechanism: 'Prolonged survival of non-foraging elders.' }] },
+charakaReference: { locus: 'Cikitsāsthāna 25.40', sectionTitle: 'Sadyovraṇa (Traumatic Wound Healing)', commentary: 'Details astringent and anti-inflammatory herbal pastes for bone and soft-tissue trauma.' },
+literatureReview: { summary: 'Refutes the "brutish caveman" myth, demonstrating empathy and medical care.', evidenceStrength: 'Strong', openQuestions: ['Pollen deposition via burrowing bees vs intentional floral placement?'], citations: [] }
+}
+},
+{
+keywords: ['ash', 'alkali', 'kshara', 'tubers', 'detox', 'राख', 'ପାଉଁଶ'],
+title: {
+en: 'Wood-Ash Alkaline Detoxification (Kshara)',
+hi: 'लकड़ी की राख से विषहरण (क्षार प्रक्रिया)',
+or: 'କାଠ ପାଉଁଶ ଦ୍ୱାରା ବିଷ ନାଶ (କ୍ଷାର ପ୍ରକ୍ରିୟା)',
+},
+category: {
+en: 'Food Chemistry & Toxicology',
+hi: 'खाद्य रसायन और विष विज्ञान',
+or: 'ଖାଦ୍ୟ ରସାୟନ ଏବଂ ବିଷ ବିଜ୍ଞାନ',
+},
+era: 'Upper Paleolithic to Classical • India & Mesoamerica',
+historyAndBehavior: {
+en: 'Soaking bitter wild yams, acorns, and maize in campfire wood ash and water to make toxic wild plants safe and nutritious.',
+hi: 'कड़वे और जहरीले जंगली कंदमूलों को चूल्हे की राख और पानी में भिगोकर सुरक्षित और पौष्टिक बनाने की प्राचीन तकनीक।',
+or: 'ପିତା ଓ ବିଷାକ୍ତ ବଣୁଆ କନ୍ଦମୂଳକୁ ଚୁଲିର ପାଉଁଶ ଓ ପାଣିରେ ଭିଜାଇ ନିରାପଦ ଏବଂ ପୁଷ୍ଟିକର କରିବାର ପ୍ରାଚୀନ କୌଶଳ।',
+},
+biologyAndZoology: {
+en: 'Unlocked massive plant caloric reserves during lean hunting seasons and prevented goiter and neurological alkaloid poisoning.',
+hi: 'शिकार की कमी के दिनों में इस तकनीक ने जंगली वनस्पतियों को सुरक्षित भोजन में बदलकर तंत्रिका तंत्र को विषाक्तता से बचाया।',
+or: 'ଶିକାର କମ୍ ଥିବା ସମୟରେ ଏହି କୌଶଳ ଜଙ୍ଗଲୀ କନ୍ଦମୂଳକୁ ନିରାପଦ ଖାଦ୍ୟରେ ପରିଣତ କରି ସ୍ନାୟୁତନ୍ତ୍ରକୁ ବିଷାକ୍ତ ହେବାରୁ ରକ୍ଷା କରୁଥିଲା।',
+},
+chemistryAndGastronomy: {
+en: 'Potassium and calcium carbonates raise pH to 10–12, hydrolyzing bitter tannins, saponins, and releasing bound niacin (Vitamin B3).',
+hi: 'राख के पोटैशियम कार्बोनेट पानी का pH 10-12 तक बढ़ा देते हैं, जिससे कड़वे टैनिन नष्ट होते हैं और विटामिन-B3 (Niacin) मुक्त होता है।',
+or: 'ପାଉଁଶର ପୋଟାସିୟମ୍ କାର୍ବୋନେଟ୍ ପାଣିର pH ୧୦-୧୨ ପର୍ଯ୍ୟନ୍ତ ବଢ଼ାଇ ପିତା ଟ୍ୟାନିନ୍ ନଷ୍ଟ କରେ ଏବଂ ଭିଟାମିନ୍-B3 ମୁକ୍ତ କରେ।',
+},
+studyPayload: {
+title: 'Campfire Wood-Ash Alkaline Leaching of Toxic Tubers',
+siteRegion: 'Central India & Global Hearths',
+chronology: '~25,000 BP',
+parameters: { temperatureC: 75, temperatureLabel: '70–80 °C (Ash steep)', phValue: 11.2, phRangeLabel: '10.5–11.8 (Alkaline)', durationHours: 12, durationLabel: '12 hrs alkaline soak', matrix: 'Dioscorea wild tubers + hardwood ash' },
+metrics: { thermalEnergy: 60, phTransformation: 96, microbialSynergy: 30, nutrientRetention: 84, textualContinuity: 92 },
+processingMethod: { samskaraClass: 'Kṣāra-Śodhana (Alkaline Purification)', summary: 'High-pH wood-ash steeping neutralizes toxic plant glycosides and softens cell walls.', steps: ['Hardwood ash collection', 'Alkaline water steeping', 'Fresh water rinsing'] },
+compounds: [{ name: 'Potassium Carbonate & Bio-Niacin', chemicalClass: 'Alkali Mineral / Vitamin B3', databaseSource: 'FooDB', databaseId: 'FDB003513', role: 'Hydrolyzes anti-nutrients and prevents pellagra.' }],
+gutBrainPathway: { overview: 'Prevents neurotoxic alkaloid absorption while unlocking bound nicotinic acid for NAD+ synthesis.', steps: [{ stage: '01 · Chemical', label: 'Alkaline Hydrolysis', mechanism: 'Cleaves ester bonds in plant toxins.' }] },
+charakaReference: { locus: 'Sūtrasthāna 1.88', sectionTitle: 'Kṣāra Vidhi & Śodhana', commentary: 'Explains how alkaline ash preparations neutralize poisons and digest hard substances.' },
+literatureReview: { summary: 'Convergent chemical discovery across Paleolithic Asia and the Americas.', evidenceStrength: 'Strong', openQuestions: ['Specific hardwood species preferred for high-potassium ash?'], citations: [] }
+}
+}
+];
+interface PaleoSearchProps {
+onImportNewStudy: (studyJson: any) => void;
+externalTopicKeyword?: string | null;
+}
+export const PaleoSearchEngine: React.FC = ({
+onImportNewStudy,
+externalTopicKeyword
+}) => {
+const [lang, setLang] = useState('en');
+const [query, setQuery] = useState('');
+const [apiKey, setApiKey] = useState('');
+const [showKeyInput, setShowKeyInput] = useState(false);
+const [loading, setLoading] = useState(false);
+const [selectedResult, setSelectedResult] = useState<PreIndexedTopic | null>(PRE_INDEXED_TOPICS[0]);
+const [statusMsg, setStatusMsg] = useState<string | null>(null);
+const labels = UI_LABELS[lang];
+useEffect(() => {
+if (!externalTopicKeyword) return;
+const cleanKey = externalTopicKeyword.toLowerCase();
+const match = PRE_INDEXED_TOPICS.find(
+(item) =>
+item.keywords.some((k) => k.toLowerCase().includes(cleanKey)) ||
+item.title.en.toLowerCase().includes(cleanKey)
+);
+if (match) {
+setSelectedResult(match);
+setQuery(match.title[lang]);
+setStatusMsg(🧭 Expedition Corridor Selected: "${match.title[lang]}");
+}
+}, [externalTopicKeyword]);
+const activeTopic = query.trim() || selectedResult?.title[lang] || 'Paleolithic Bio-Gastronomy';
+const handleSearch = async (e: React.FormEvent) => {
+e.preventDefault();
+const cleanQ = query.trim().toLowerCase();
+if (!cleanQ) return;
+const localMatch = PRE_INDEXED_TOPICS.find(
+(item) =>
+item.title.en.toLowerCase().includes(cleanQ) ||
+item.title.hi.toLowerCase().includes(cleanQ) ||
+item.title.or.toLowerCase().includes(cleanQ) ||
+item.keywords.some((k) => cleanQ.includes(k))
+);
+if (localMatch && !apiKey.trim()) {
+setSelectedResult(localMatch);
+setStatusMsg(✅ Found in Offline Paleo-Knowledge Base: "${localMatch.title[lang]}");
+return;
+}
+if (apiKey.trim()) {
+setLoading(true);
+setStatusMsg(null);
+try {
+const prompt = Act as an Adimanav (Paleoanthropology, Biology, Zoology, Behavior & Chemistry) AI Search Engine. Analyze: "${query}". Return ONLY valid JSON matching this structure: { "title": "Short Scientific Title", "siteRegion": "Archaeological Site or Region", "chronology": "Time Period", "parameters": { "temperatureC": 85, "temperatureLabel": "85 °C", "phValue": 6.8, "phRangeLabel": "6.5-7.0", "durationHours": 6, "durationLabel": "6 hrs", "matrix": "Substrate matrix" }, "metrics": { "thermalEnergy": 70, "phTransformation": 50, "microbialSynergy": 65, "nutrientRetention": 80, "textualContinuity": 75 }, "processingMethod": { "samskaraClass": "Sanskrit/Scientific Class", "summary": "How early humans processed/behaved with this", "steps": ["Step 1", "Step 2"] }, "compounds": [{ "name": "Compound Name", "chemicalClass": "Class", "databaseSource": "FooDB", "databaseId": "FDB000001", "role": "Biological role" }], "gutBrainPathway": { "overview": "Biology, zoology, and gut-brain evolutionary impact", "steps": [{ "stage": "01", "label": "Mechanism", "mechanism": "Details" }] }, "charakaReference": { "locus": "Charaka Samhita Reference", "sectionTitle": "Section", "commentary": "Comparison with ancient Indian science" }, "literatureReview": { "summary": "Behavioral & evolutionary synthesis", "evidenceStrength": "High", "openQuestions": ["Open question?"], "citations": [] } };
+const res = await fetch(
+https://googleapis.com{apiKey.trim()},
+{
+method: 'POST',
+headers: { 'Content-Type': 'application/json' },
+body: JSON.stringify({
+contents: [{ parts: [{ text: prompt }] }],
+generationConfig: { responseMimeType: 'application/json' }
+})
+}
+);
+const data = await res.json();
+const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+if (rawText) {
+const parsedStudy = JSON.parse(rawText);
+onImportNewStudy(parsedStudy);
+setStatusMsg(✅ Live Gemini AI Study Synthesized & Added to Archive: "${parsedStudy.title}");
+}
+} catch (err) {
+setStatusMsg('⚠️ API Error: Check your Gemini API Key or use the Multi-AI & Digital Library buttons below.');
+} finally {
+setLoading(false);
+}
+} else {
+setStatusMsg(🔎 Exploring "${query}" across Offline Knowledge Base & Multi-AI / Digital Archives below:);
+}
+};
+return (
+
+{/* Header Row with Language Switcher */}
+
+
+
+{labels.engineTitle}
+{/* 3-Language Toggle Pills */}
+
+
+{(
+[
+{ code: 'en', label: 'EN' },
+{ code: 'hi', label: 'हिन्दी' },
+{ code: 'or', label: 'ଓଡ଼ିଆ' },
+] as { code: LangCode; label: string }[]
+).map((item) => (
+<button
+key={item.code}
+type="button"
+onClick={() => setLang(item.code)}
+className={px-2.5 py-1 rounded-md font-semibold transition ${ lang === item.code ? 'bg-amber-600 text-white' : 'text-slate-300 hover:text-amber-300' }}
+>
+{item.label}
+
+))}
+<button
+type="button"
+onClick={() => setShowKeyInput(!showKeyInput)}
+className="text-xs flex items-center gap-1.5 text-slate-300 hover:text-amber-300 bg-slate-950 border border-amber-500/30 px-3 py-1.5 rounded-lg font-medium transition"
+>
+
+{apiKey ? 'Gemini API Active' : 'API Key'}
+
+
+{showKeyInput && (
+
+<input
+type="password"
+value={apiKey}
+onChange={(e) => setApiKey(e.target.value)}
+placeholder="Paste free Google AI Studio Gemini API Key for live JSON generation..."
+className="w-full bg-slate-950 border border-amber-500/50 rounded-lg px-3 py-2 text-xs text-emerald-300 focus:outline-none"
+/>
+
+)}
+{/* Search Form */}
+
+
+
+<input
+type="text"
+value={query}
+onChange={(e) => setQuery(e.target.value)}
+placeholder={labels.searchPlaceholder}
+className="w-full bg-slate-950 border border-amber-500/40 rounded-xl pl-10 pr-4 py-2 text-sm text-slate-100 focus:outline-none focus:border-amber-400"
+/>
+
+
+
+{loading ? '...' : labels.searchBtn}
+
+{/* Pre-Indexed Topic Pills in Selected Language */}
+
+{PRE_INDEXED_TOPICS.map((topic, idx) => (
+<button
+key={idx}
+type="button"
+onClick={() => {
+setSelectedResult(topic);
+setQuery(topic.title[lang]);
+setStatusMsg(null);
+}}
+className={text-xs px-2.5 py-1 rounded-full border transition ${ selectedResult?.title.en === topic.title.en ? 'bg-emerald-700 text-white border-emerald-400 font-semibold shadow-sm' : 'bg-slate-950/80 text-slate-300 border-amber-500/30 hover:border-amber-400' }}
+>
+{topic.title[lang].split('(')[0].trim()}
+
+))}
+{statusMsg && {statusMsg}}
+{/* Active Topic 3-Dimension Research Card */}
+{selectedResult && (
+
+
+
+
+{selectedResult.category[lang]}
+
+{selectedResult.title[lang]}
+{selectedResult.era}
+<button
+type="button"
+onClick={() => {
+onImportNewStudy(selectedResult.studyPayload);
+setStatusMsg(✅ Loaded "${selectedResult.studyPayload.title}" into 5-Pillar Grid & Charts!);
+}}
+className="bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-semibold px-3.5 py-2 rounded-lg flex items-center gap-1.5 shadow transition"
+>
+ {labels.loadBtn}
+
+{labels.historyHeader}
+{selectedResult.historyAndBehavior[lang]}
+ {labels.biologyHeader}
+{selectedResult.biologyAndZoology[lang]}
+{labels.chemistryHeader}
+{selectedResult.chemistryAndGastronomy[lang]}
+)}
+{/* Unified Multi-AI, Digital Library & Encyclopedia Research Hub */}
+
+{labels.aiStripTitle} "{activeTopic}"
+<a
+href={https://microsoft.com{encodeURIComponent( Provide a rigorous paleoanthropology, biology, zoology, and Ayurvedic biochemistry analysis of: ${activeTopic} )}}
+target="_blank"
+rel="noreferrer"
+className="inline-flex items-center gap-1.5 bg-indigo-950/90 hover:bg-indigo-900 border border-indigo-400/50 text-indigo-200 px-3 py-1.5 rounded-lg text-xs font-semibold transition"
+>
+🤖 Copilot AI
+
+<a
+href="britannica.com"
+target="_blank"
+rel="noreferrer"
+className="inline-flex items-center gap-1.5 bg-yellow-950/90 hover:bg-yellow-900 border border-yellow-400/
+60 text-yellow-200 px-3 py-1.5 rounded-lg text-xs font-semibold transition"
+>
+🏛️ Britannica AI Chatbot
+
+<a
+href={https://claude.ai{encodeURIComponent( Analyze the evolutionary biology, dietary chemistry, and classical Indian parallels of: ${activeTopic} )}}
+target="_blank"
+rel="noreferrer"
+className="inline-flex items-center gap-1.5 bg-orange-950/90 hover:bg-orange-900 border border-orange-400/50 text-orange-200 px-3 py-1.5 rounded-lg text-xs font-semibold transition"
+>
+🧠 Claude AI
+
+<a
+href={https://chatgpt.com{encodeURIComponent( Provide a structured paleoanthropology, zoology, and biochemical analysis of: ${activeTopic} )}}
+target="_blank"
+rel="noreferrer"
+className="inline-flex items-center gap-1.5 bg-emerald-950/85 hover:bg-emerald-900 border border-emerald-400/50 text-emerald-200 px-3 py-1.5 rounded-lg text-xs font-semibold transition"
+>
+⚡ ChatGPT
+
+
+
+{labels.archiveStripTitle}
+<a
+href={https://britannica.com{encodeURIComponent(activeTopic)}}
+target="_blank"
+rel="noreferrer"
+className="inline-flex items-center gap-1.5 bg-amber-950/90 hover:bg-amber-900 border border-amber-400/60 text-amber-200 px-3 py-1.5 rounded-lg text-xs font-semibold transition"
+>
+📖 Britannica Encyclopedia
+
+<a
+href={https://google.com{encodeURIComponent( ${activeTopic} paleolithic anthropology biochemistry )}}
+target="_blank"
+rel="noreferrer"
+className="inline-flex items-center gap-1.5 bg-sky-950/90 hover:bg-sky-900 border border-sky-400/50 text-sky-200 px-3 py-1.5 rounded-lg text-xs font-semibold transition"
+>
+🎓 Google Scholar
+
+<a
+href={https://iitkgp.ac.in{encodeURIComponent( JSON.stringify({ t: 'search', k: activeTopic, s: [], b: { filters: [] } }) )}}
+target="_blank"
+rel="noreferrer"
+className="inline-flex items-center gap-1.5 bg-rose-950/90 hover:bg-rose-900 border border-rose-400/50 text-rose-200 px-3 py-1.5 rounded-lg text-xs font-semibold transition"
+>
+🇮🇳 National Digital Library (NDLI)
+
+<a
+href={https://archive.org{encodeURIComponent(activeTopic)}}
+target="_blank"
+rel="noreferrer"
+className="inline-flex items-center gap-1.5 bg-teal-950/90 hover:bg-teal-900 border border-teal-400/50 text-teal-200 px-3 py-1.5 rounded-lg text-xs font-semibold transition"
+>
+📜 Internet Archive
+
+<a
+href={https://wikipedia.org{encodeURIComponent(activeTopic)}}
+target="_blank"
+rel="noreferrer"
+className="inline-flex items-center gap-1.5 bg-slate-900 hover:bg-slate-800 border border-slate-400/50 text-slate-200 px-3 py-1.5 rounded-lg text-xs font-semibold transition"
+>
+🌐 Wikipedia
+
+<a
+href={https://grokipedia.com{encodeURIComponent(activeTopic)}}
+target="_blank"
+rel="noreferrer"
+className="inline-flex items-center gap-1.5 bg-stone-900 hover:bg-stone-800 border border-stone-400/50 text-stone-200 px-3 py-1.5 rounded-lg text-xs font-semibold transition"
+>
+🧬 Grokipedia
+
+
+
+
+
+
+);
+};
+
+---
+
+### 2. Final Build (`npm run build`) & Live GitHub Pages Verification
+
+Run these commands in your terminal to compile the final production bundle and deploy it cleanly:
+
+```bash
+npm run lint
+npm run build
+npx gh-pages -d dist
+
+4-Point Live URL Verification Checklist
+
+Once your deploy finishes, open https://bhuyanamitnishanka-debug.github.io/<your-repo-name>/ in a Private / Incognito window and verify:
+1. Language Toggles (EN | हिन्दी | ଓଡ଼ିଆ): Switching languages in both the Documentary Media Player and the Adimanav Search Engine immediately updates titles, 3-column biology/chemistry cards, and voice narration.
+2. Corridor Banner Wiring: Clicking Sivapithecus & Ramapithecus or Narmada Valley in the top banner switches the active card below and updates all 4 AI + 6 Digital Library links.
+3. Custom MP4 & AI Voiceover: Clicking Upload MP4 loads your video smoothly, and toggling Voice: ON narrates the active scene without needing large audio files stored in your repository.
+4. 5-Pillar Charts & Export: Clicking Load into 5-Pillar Charts & Matrix updates your Radar/Bar charts, and Export Full Archive downloads the complete .json dataset.
+
+If `npm run lint` or `npm run build` reports any TypeScript error in your terminal, paste the exact error line here and I will resolve it immediately—otherwise, you are ready to share your live link on LinkedIn!

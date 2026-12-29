@@ -242,6 +242,113 @@ app.post('/api/paleo-search', async (req, res) => {
   }
 });
 
+const CLAUDE_SYSTEM_PROMPT =
+  'You are a research assistant for paleoanthropology, archaeology, ethnobotany, food chemistry and Ayurvedic textual studies. Search the web before answering. Label each finding Established, Preliminary, Hypothetical or Unverified. Never invent citations or database IDs. This is literature research, not medical advice.';
+
+const ALLOWED_CLAUDE_LANGUAGES = new Set(['English', 'Hindi']);
+
+function isSafeHttpUrl(rawUrl: string): boolean {
+  try {
+    const parsed = new URL(rawUrl);
+    return parsed.protocol === 'https:' || parsed.protocol === 'http:';
+  } catch {
+    return false;
+  }
+}
+
+app.post('/api/claude-search', async (req, res) => {
+  const rawQuery = typeof req.body?.query === 'string' ? req.body.query.trim() : '';
+  const rawLanguage = typeof req.body?.language === 'string' ? req.body.language.trim() : 'English';
+
+  if (!rawQuery) {
+    res.status(400).json({ error: 'Enter a research question before searching.' });
+    return;
+  }
+  if (rawQuery.length > 1500) {
+    res.status(400).json({ error: 'Research question must be 1,500 characters or fewer.' });
+    return;
+  }
+
+  const language = ALLOWED_CLAUDE_LANGUAGES.has(rawLanguage) ? rawLanguage : 'English';
+  const apiKey = process.env.ANTHROPIC_API_KEY?.trim();
+
+  if (!apiKey) {
+    res.status(503).json({
+      error:
+        'Live Claude search requires ANTHROPIC_API_KEY configured in server secrets. You can use the "Open in Claude AI" button below in the meantime.',
+    });
+    return;
+  }
+
+  try {
+    const upstream = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: {
+        'content-type': 'application/json',
+        'x-api-key': apiKey,
+        'anthropic-version': '2023-06-01',
+      },
+      body: JSON.stringify({
+        model: 'claude-sonnet-5-6',
+        max_tokens: 4096,
+        system: `${CLAUDE_SYSTEM_PROMPT} Answer in ${language}.`,
+        messages: [{ role: 'user', content: rawQuery }],
+        tools: [{ type: 'web_search_20250305', name: 'web_search', max_uses: 5 }],
+      }),
+      signal: AbortSignal.timeout(45_000),
+    });
+
+    const data = (await upstream.json().catch(() => null)) as {
+      error?: { message?: string };
+      stop_reason?: string;
+      content?: Array<{
+        type?: string;
+        text?: string;
+        citations?: Array<{ url?: string; title?: string }>;
+      }>;
+    } | null;
+
+    if (!upstream.ok) {
+      const safeStatus = upstream.status >= 400 && upstream.status < 600 ? upstream.status : 502;
+      console.error('Upstream error in /api/claude-search:', upstream.status, data?.error?.message ?? 'Unknown');
+      res.status(safeStatus).json({
+        error: `Claude API request failed (${upstream.status}). Check your server API key and try again.`,
+      });
+      return;
+    }
+
+    const found = new Map<string, string>();
+    let text = '';
+    for (const block of Array.isArray(data?.content) ? data.content : []) {
+      if (block.type !== 'text' || typeof block.text !== 'string') continue;
+      text += block.text;
+      for (const citation of Array.isArray(block.citations) ? block.citations : []) {
+        if (typeof citation.url === 'string' && isSafeHttpUrl(citation.url)) {
+          const title = typeof citation.title === 'string' && citation.title.trim()
+            ? citation.title.trim()
+            : citation.url;
+          found.set(citation.url, title);
+        }
+      }
+    }
+
+    const incomplete =
+      data?.stop_reason === 'max_tokens' || data?.stop_reason === 'pause_turn';
+
+    res.json({
+      answer: text.trim() || 'No answer returned. Try rephrasing the question.',
+      sources: Array.from(found, ([url, title]) => ({ url, title })),
+      incomplete,
+    });
+  } catch (err: unknown) {
+    const message = err instanceof Error ? err.message : 'Unable to reach Claude API.';
+    console.error('Error in /api/claude-search:', message);
+    res.status(502).json({
+      error: 'Could not reach the Claude API from the server. Please try again later.',
+    });
+  }
+});
+
 async function startServer() {
   const isProd = process.env.NODE_ENV === 'production';
 

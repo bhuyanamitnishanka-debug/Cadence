@@ -1,19 +1,23 @@
 import { useEffect, useMemo, useState } from 'react';
 import {
   BarChart3,
+  BookOpenCheck,
   Compass,
   Database,
   Download,
   FileJson2,
+  Film,
   Layers,
   Menu,
   ShieldAlert,
   Sparkles,
 } from 'lucide-react';
 import { ArchiveSidebar } from './components/ArchiveSidebar';
+import { ClaudeResearchSearch } from './components/ClaudeResearchSearch';
 import { ComparativeCharts } from './components/ComparativeCharts';
 import { CompareAllTable } from './components/CompareAllTable';
 import { CopilotResearchSearch } from './components/CopilotResearchSearch';
+import { DocumentaryPlayer } from './components/DocumentaryPlayer';
 import { FivePillarGrid } from './components/FivePillarGrid';
 import { JsonImportPanel } from './components/JsonImportPanel';
 import { MigrationHeaderBanner } from './components/MigrationHeaderBanner';
@@ -32,7 +36,9 @@ type ActiveHub =
   | 'cross-matrix'
   | 'charts'
   | 'json-studio'
-  | 'copilot-research';
+  | 'copilot-research'
+  | 'claude-research'
+  | 'documentary';
 
 const NAV_TABS: { id: ActiveHub; label: string; icon: typeof Compass }[] = [
   { id: 'search-explorer', label: 'Adimanav AI Search', icon: Compass },
@@ -41,6 +47,8 @@ const NAV_TABS: { id: ActiveHub; label: string; icon: typeof Compass }[] = [
   { id: 'charts', label: 'Biochemical Charts', icon: BarChart3 },
   { id: 'json-studio', label: 'JSON Schema Studio', icon: FileJson2 },
   { id: 'copilot-research', label: 'Copilot Research Search', icon: Sparkles },
+  { id: 'claude-research', label: 'Claude Research Search', icon: BookOpenCheck },
+  { id: 'documentary', label: 'Documentary', icon: Film },
 ];
 
 export function App() {
@@ -404,13 +412,50 @@ export function App() {
               </div>
             )}
 
-            {/* Academic Scope Footer Notice */}
-            <footer className="expedition-panel flex items-start gap-2.5 rounded-xl p-4 text-xs text-[#b8b2a6]">
-              <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-amber-400" aria-hidden="true" />
-              <p>
-                <strong className="text-[#d6cfc2]">Research Scope Notice:</strong>{' '}
-                This workstation is built strictly for paleoanthropological, archaeological, ethnobotanical, and biochemical literature synthesis. It does not provide medical diagnoses or clinical prescriptions.
-              </p>
+            {/* Hub 7: Claude Research Search (Server-Side Web-Grounded Proxy) */}
+            {activeHub === 'claude-research' && (
+              <div role="tabpanel">
+                <ClaudeResearchSearch />
+              </div>
+            )}
+
+            {/* Hub 8: Documentary Screening Room */}
+            {activeHub === 'documentary' && (
+              <div role="tabpanel">
+                <DocumentaryPlayer />
+              </div>
+            )}
+
+            {/* Licensing Banner & Academic Scope Footer Notice */}
+            <footer className="expedition-panel space-y-3 rounded-xl p-5 text-xs text-[#d6cfc2]">
+              <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#8a6c4b]/25 pb-3.5">
+                <div className="space-y-1">
+                  <p className="text-[11px] font-medium text-amber-300">
+                    Enterprise licensing
+                    <span aria-hidden="true" className="mx-2 text-[#8a6c4b]">·</span>
+                    Academic R&amp;D collaboration
+                    <span aria-hidden="true" className="mx-2 text-[#8a6c4b]">·</span>
+                    EdTech white-labeling
+                  </p>
+                  <p className="max-w-2xl text-sm font-semibold text-[#f5f1e8]">
+                    Available for custom knowledge-graph integration, Ayurvedic cheminformatics screening, and interactive EdTech deployment
+                  </p>
+                </div>
+                <a
+                  href="mailto:bhuyanamitnishanka@gmail.com?subject=Research%20Collaboration%20%2F%20Licensing%20Inquiry%20-%20Paleo-Ayurveda%20Workstation"
+                  className="inline-flex h-10 shrink-0 items-center whitespace-nowrap rounded-lg bg-emerald-700 px-4 text-xs font-semibold text-emerald-50 transition-colors hover:bg-emerald-600"
+                >
+                  Partner or license this platform
+                </a>
+              </div>
+
+              <div className="flex items-start gap-2.5 text-[#b8b2a6]">
+                <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-amber-400" aria-hidden="true" />
+                <p>
+                  <strong className="text-[#d6cfc2]">Research Scope Notice:</strong>{' '}
+                  This workstation is built strictly for paleoanthropological, archaeological, ethnobotanical, and biochemical literature synthesis. It does not provide medical diagnoses or clinical prescriptions.
+                </p>
+              </div>
             </footer>
           </div>
         </main>

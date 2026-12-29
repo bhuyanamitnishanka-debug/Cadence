@@ -20,13 +20,18 @@ A unified, multi-tab academic research workstation and scientific data visualiza
   - Interactive 4-node timeline connecting **Shivalik Hills, India** (*Sivapithecus & Ramapithecus*, `~12.5 – 8.5 Mya`), **East African Rift Valley** (`~300 – 70 kya`), **Narmada Valley & Bhimbetka** (`~300 – 30 kya`), and **Les Pradelles & El Sidrón** (`~57 kya`).
   - Clicking any node switches straight to the **Adimanav AI Search** hub, updates the search bar and dossier (including on repeated clicks of the same node), and smoothly scrolls into view.
 
-- **6-Tab Multi-Hub Research Console**
-  1. **Adimanav AI Search (`PaleoSearchEngine`)** — 11 pre-indexed offline topics with English and Hindi keyword matching, 3-dimension briefs (*History & Behavior*, *Biology & Zoology*, *Chemistry & Gastronomy*), one-click **Load into 5-Pillar Archive**, direct **Google Scholar / PubMed / FooDB** links, and server-side live AI synthesis via `POST /api/paleo-search` when `GEMINI_API_KEY` is configured in the server environment (**Settings > Secrets**).
+- **8-Tab Multi-Hub Research Console**
+  1. **Adimanav AI Search (`PaleoSearchEngine`)** — Trilingual **EN | हिन्दी | ଓଡ଼ିଆ** switcher across UI labels, search keywords, and all **11 pre-indexed offline topics** (including *Denisovan EPAS1*); 3-dimension briefs (*History & Behavior*, *Biology & Zoology*, *Chemistry & Gastronomy*); one-click **Load into 5-Pillar Archive**; two-row companion AI & digital library hub (**Copilot AI**, **Britannica AI Chatbot**, **Claude AI**, **ChatGPT**, **Britannica Encyclopedia**, **Google Scholar**, **NDLI (India)**, **Internet Archive**, **Wikipedia**, **Grokipedia**, **PubMed**, and **FooDB**); and server-side live AI synthesis via `POST /api/paleo-search` when `GEMINI_API_KEY` is configured in server secrets.
   2. **5-Pillar Deep Analysis (`FivePillarGrid`)** — Study masthead, 4-column thermal/pH/duration/compound telemetry strip, and full 5-pillar comparative breakdown (*Saṃskāra* processing method, FooDB/IMPPAT compounds, gut-brain pathway, *Charaka Saṃhitā* citation, and literature review).
   3. **Cross-Study Matrix (`CompareAllTable`)** — Side-by-side alignment of every archived record; click any study to jump to its 5-pillar view.
   4. **Biochemical Charts (`ComparativeCharts`)** — Recharts **RadarChart** (Thermal, pH Shift, Microbial, Retention, Textual indices) and interactive **BarChart** with **pH / Temp (°C) / Time (hrs)** toggles; click any bar to focus that study in the 5-pillar view.
   5. **JSON Schema Studio (`JsonImportPanel`)** — Paste a single structured JSON study object or an array of objects to validate and add new study records directly into the sidebar, 5-pillar view, matrix, and charts. Includes a **Schema guide** and **Load sample JSON** button (*Andean Freeze-Thaw Chuño Leaching*). Imported records persist in browser `localStorage` (`paleo_ayurveda_explorer_imported_v1`).
-  6. **Copilot Research Search (`CopilotResearchSearch` + `ResearchEvidencePanel`)** — Bright prehistoric sunrise valley workspace with warm parchment panels, terracotta controls, and a **Pause/Resume mist** motion toggle; bilingual **English / हिन्दी** query mode; 4-tier evidence verification (**Established / Preliminary / Hypothetical / Unverified**) with a 5-step verification workflow; citation explorer; **Save to Notes** (`localStorage`); **Export Markdown** and **Export JSON**; **Transfer to 5-Pillar Archive**; and cross-verification links to **Copilot AI**, **Google Scholar**, **PubMed**, **Crossref**, **NDLI (India)**, **Internet Archive**, **Britannica**, **Wikipedia**, **Grokipedia**, and **FooDB**. (Uses local archive dossiers and optional `/api/paleo-search` synthesis; does not claim an authenticated Microsoft Copilot backend unless separately configured.)
+  6. **Copilot Research Search (`CopilotResearchSearch` + `ResearchEvidencePanel`)** — Bright prehistoric sunrise valley workspace with warm parchment panels, terracotta controls, and a **Pause/Resume mist** motion toggle; bilingual **English / हिन्दी** query mode; 4-tier evidence verification (**Established / Preliminary / Hypothetical / Unverified**) with a 5-step verification workflow; citation explorer; **Save to Notes** (`localStorage`); **Export Markdown** and **Export JSON**; **Transfer to 5-Pillar Archive**; and the two-row companion AI & digital archive verification links (including **Crossref**). (Uses local archive dossiers and optional `/api/paleo-search` synthesis; does not claim an authenticated Microsoft Copilot backend unless separately configured.)
+  7. **Claude Research Search (`ClaudeResearchSearch`)** — Web-grounded paleoanthropology and ethnobotany synthesis via the secure server-side `POST /api/claude-search` route (powered by `ANTHROPIC_API_KEY` in server secrets—never entered or stored in the browser). Includes English/Hindi output selection, sample research questions, verified `http(s)` citation links, one-click copy, and an always-available **Open in Claude AI** deep-link button for static hosts like GitHub Pages.
+  8. **Documentary (`DocumentaryPlayer`)** — Dedicated screening room defaulting to the bundled 12-minute *Ira of the Valley* MP4 (5.2 MB), featuring a **16-scene timestamp jump index**, an **Animated Storyboard** mode with illustrated hominin characters (Ama, Ira, father, hunters, and modern humans), local **Upload / Replace Video** (MP4/WebM with safe memory cleanup), and built-in **Web Speech API AI Voice Narration** with an **EN | हिन्दी | ଓଡ଼ିଆ** switcher, synced subtitles, **AI Voice: ON / MUTED** toggle, and automatic Hindi voice fallback when a device lacks a native Odia voice.
+
+- **Licensing & Research Collaboration Footer**
+  - Displays enterprise licensing, academic R&D collaboration, and EdTech white-labeling details with a direct email inquiry action above the preserved **Research Scope Notice**.
 
 ---
 
@@ -45,10 +50,10 @@ A unified, multi-tab academic research workstation and scientific data visualiza
 ┌───────────────────────────────────────────────────────────────────────────┐
 │             2. MULTI-AI SYNTHESIS & MULTI-ARCHIVE SEARCH HUB              │
 │  ┌──────────────────────────────┐   ┌──────────────────────────────────┐  │
-│  │  Server-Side Gemini API      │   │  Companion AI Deep-Link Engines  │  │
-│  │  POST /api/paleo-search      │   │  Copilot · Britannica AI Chatbot │  │
-│  └──────────────────────────────┘   │  Claude AI · ChatGPT             │  │
-│                                     └──────────────────────────────────┘  │
+│  │  Server-Side AI Proxies      │   │  Companion AI Deep-Link Engines  │  │
+│  │  • Gemini /api/paleo-search  │   │  Copilot · Britannica AI Chatbot │  │
+│  │  • Claude /api/claude-search │   │  Claude AI · ChatGPT             │  │
+│  └──────────────────────────────┘   └──────────────────────────────────┘  │
 │  Digital Libraries, Databases & Encyclopedic Verification Strip:          │
 │  [Britannica Encyclopedia] · [Google Scholar] · [PubMed] · [Crossref]     │
 │  [NDLI (India)] · [Internet Archive] · [Wikipedia] · [Grokipedia] · [FooDB]│
@@ -56,10 +61,10 @@ A unified, multi-tab academic research workstation and scientific data visualiza
                                      │
                                      ▼
 ┌───────────────────────────────────────────────────────────────────────────┐
-│         3. EVIDENCE-FIRST RESEARCH WORKSTATION (GITHUB PAGES)             │
+│      3. TRILINGUAL RESEARCH & DOCUMENTARY WORKSTATION (GITHUB PAGES)      │
 │  • Out-of-Africa & Shivalik Hills Evolutionary Corridor Banner            │
-│  • 4-Tier Evidence Labeling (Established / Preliminary / Hypothetical /   │
-│    Unverified) + Saved Expedition Notes (localStorage)                    │
+│  • EN | हिन्दी | ଓଡ଼ିଆ Toggle in Search & Ira of the Valley Documentary    │
+│  • 4-Tier Evidence Labeling + AI Voice-Narrated MP4 & SVG Storyboard      │
 │  • 5-Pillar Grid, Cross-Study Matrix, Recharts Radar/Bar & JSON/MD Export │
 └───────────────────────────────────────────────────────────────────────────┘
 ```
@@ -69,7 +74,8 @@ A unified, multi-tab academic research workstation and scientific data visualiza
 ## Tech Stack
 
 - **Framework:** React 19 + TypeScript + Vite (`base: './'` for relative asset paths / GitHub Pages compatibility)
-- **Backend Proxy:** Express (`server.ts`) with `@google/genai` server-side `/api/paleo-search` endpoint
+- **Backend Proxy:** Express (`server.ts`) with `@google/genai` server-side `/api/paleo-search` and Anthropic Messages API `/api/claude-search` proxy routes
+- **Media & Speech:** Native HTML5 `<video>` (bundled *Ira of the Valley* 5.2 MB MP4 + local upload), inline 16-scene SVG animation, and browser Web Speech API (`speechSynthesis`) for EN / हिन्दी / ଓଡ଼ିଆ AI voice narration
 - **Styling:** Tailwind CSS v4 (layered rainforest canopy, waterfall mist, cave basalt, and terracotta earth theme with a warm parchment & sunrise valley workspace in the Copilot Research Search tab; `IBM Plex Sans` and `IBM Plex Mono`)
 - **Charts:** Recharts (`react-is` declared explicitly for clean `npm install --legacy-peer-deps` builds)
 - **Icons:** Lucide React
@@ -82,25 +88,29 @@ A unified, multi-tab academic research workstation and scientific data visualiza
 ```text
 ├── .github/workflows/static.yml        # Automated Vite build & GitHub Pages deployment
 ├── index.html                          # Entry HTML, metadata, Google Fonts (IBM Plex Sans / Mono)
-├── server.ts                           # Express + Vite server with POST /api/paleo-search
+├── public/assets/aistudio/             # Bundled Ira of the Valley MP4 film (5.2 MB)
+├── server.ts                           # Express + Vite server (/api/paleo-search & /api/claude-search)
 ├── vite.config.ts                      # Vite config with relative base: './'
 ├── src/
 │   ├── main.tsx                        # React root mount
 │   ├── index.css                       # Expedition canopy tokens, parchment theme & mist animation
 │   ├── types.ts                        # Case study, 5-pillar & evidence verification types
-│   ├── App.tsx                         # Unified 6-tab Research Workstation & corridor wiring
+│   ├── App.tsx                         # Unified 8-tab Research Workstation & licensing footer
 │   ├── assets/images/                  # Bundled prehistoric valley sunrise scenery asset
 │   ├── data/
 │   │   ├── caseStudies.ts              # 3 canonical case studies + sample import JSON template
-│   │   └── preIndexedTopics.ts         # 11 offline pre-indexed Paleo-Ayurveda dossiers
+│   │   ├── preIndexedTopics.ts         # 11 offline pre-indexed Paleo-Ayurveda dossiers
+│   │   └── topicTranslations.ts        # Hindi & Odia translations for all 11 pre-indexed topics
 │   ├── utils/
 │   │   ├── importParser.ts             # JSON validation, normalization, localStorage & export helpers
-│   │   └── researchExport.ts           # Structured research brief JSON exporter
+│   │   └── researchExport.ts           # Structured research brief JSON & Markdown exporters
 │   └── components/
 │       ├── MigrationHeaderBanner.tsx   # Interactive 4-node evolutionary corridor header banner
-│       ├── PaleoSearchEngine.tsx       # Dual-mode search engine (11 instant topics + live AI)
-│       ├── CopilotResearchSearch.tsx   # Sixth tab: bilingual search, scenery & evidence review
+│       ├── PaleoSearchEngine.tsx       # Trilingual search (11 topics + server AI + 2-row hub)
+│       ├── CopilotResearchSearch.tsx   # Bilingual search, sunrise scenery & evidence review
 │       ├── ResearchEvidencePanel.tsx   # 4-tier evidence verification & citation explorer
+│       ├── ClaudeResearchSearch.tsx    # Server-proxied Claude web search + direct Claude AI link
+│       ├── DocumentaryPlayer.tsx       # Ira of the Valley MP4, 16-scene SVG & EN/HI/OR voiceover
 │       ├── ArchiveSidebar.tsx          # Searchable left sidebar, mode toggle, mobile drawer
 │       ├── FivePillarGrid.tsx          # Single-study 5-pillar comparative grid
 │       ├── CompareAllTable.tsx         # Side-by-side cross-study comparative matrix
@@ -117,7 +127,12 @@ npm install
 npm run dev
 ```
 
-For live AI synthesis via `/api/paleo-search`, set `GEMINI_API_KEY` in the server environment (see `.env.example`). Without a key, all 11 pre-indexed topics and external academic database links continue to work immediately.
+For live server-side AI synthesis, configure these optional secrets in your server environment (see `.env.example` — never place API keys in browser code or commits):
+
+- `GEMINI_API_KEY` — enables `POST /api/paleo-search` inside **Adimanav AI Search** and **Copilot Research Search**.
+- `ANTHROPIC_API_KEY` — enables web-grounded answers via `POST /api/claude-search` inside **Claude Research Search**.
+
+Without server keys configured, all 11 trilingual pre-indexed topics, the *Ira of the Valley* documentary player with AI voiceover, all external AI deep links (**Copilot**, **Britannica AI Chatbot**, **Claude AI**, **ChatGPT**), and digital library links continue to work immediately.
 
 Available scripts:
 
@@ -148,7 +163,7 @@ npm run build
 npx gh-pages -d dist
 ```
 
-On static-only hosting (without the Express `server.ts` backend), all 11 pre-indexed dossiers, the **Copilot Research Search** tab, evidence verification, charts, JSON import/export, and external academic links run directly in the browser.
+On static-only hosting (without the Express `server.ts` backend), all 11 trilingual pre-indexed dossiers, the **Copilot Research Search** tab, the **Open in Claude AI** deep link, the **Documentary** player (*Ira of the Valley* MP4 + 16-scene animated storyboard + Web Speech AI voiceover), evidence verification, charts, JSON import/export, and external academic links run directly in the browser.
 
 ---
 

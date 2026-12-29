@@ -3,11 +3,13 @@ import {
   BookOpen,
   Compass,
   ExternalLink,
+  Languages,
   PlusCircle,
   Search,
   Sparkles,
 } from 'lucide-react';
 import { PRE_INDEXED_TOPICS, PreIndexedTopic } from '../data/preIndexedTopics';
+import { SearchLangCode, TOPIC_TRANSLATIONS } from '../data/topicTranslations';
 import { CaseStudy } from '../types';
 
 interface PaleoSearchEngineProps {
@@ -16,6 +18,7 @@ interface PaleoSearchEngineProps {
 }
 
 interface ActiveTopicView {
+  id: string | null;
   title: string;
   category: string;
   era: string;
@@ -26,8 +29,116 @@ interface ActiveTopicView {
   source: 'offline' | 'ai';
 }
 
+const LANG_OPTIONS: { code: SearchLangCode; label: string }[] = [
+  { code: 'en', label: 'EN' },
+  { code: 'hi', label: 'हिन्दी' },
+  { code: 'or', label: 'ଓଡ଼ିଆ' },
+];
+
+const UI_LABELS: Record<
+  SearchLangCode,
+  {
+    engineTitle: string;
+    subtitle: string;
+    searchPlaceholder: string;
+    searchBtn: string;
+    searchingBtn: string;
+    synthBtn: string;
+    synthesizingBtn: string;
+    offlineDossier: string;
+    aiRecord: string;
+    historyHeader: string;
+    biologyHeader: string;
+    chemistryHeader: string;
+    loadBtn: string;
+    aiStripPrefix: string;
+    archiveStripTitle: string;
+  }
+> = {
+  en: {
+    engineTitle: 'Paleo Search Engine',
+    subtitle: 'History · Biology · Zoology · Behavior · Chemistry',
+    searchPlaceholder:
+      'Search: Sivapithecus, Narmada human, fire cooking, Bhimbetka, El Sidrón, Denisovan...',
+    searchBtn: 'Search',
+    searchingBtn: 'Searching...',
+    synthBtn: 'Synthesize AI',
+    synthesizingBtn: 'Synthesizing...',
+    offlineDossier: 'Pre-indexed dossier',
+    aiRecord: 'AI-synthesized record',
+    historyHeader: 'History & Behavior',
+    biologyHeader: 'Biology & Zoology',
+    chemistryHeader: 'Chemistry & Gastronomy',
+    loadBtn: 'Load into 5-Pillar Archive',
+    aiStripPrefix: 'Launch companion AI engines for',
+    archiveStripTitle: 'Cross-verify in digital libraries & encyclopedias',
+  },
+  hi: {
+    engineTitle: 'आदिमानव मल्टी-AI सर्च इंजन',
+    subtitle: 'इतिहास · जीवविज्ञान · प्राणीशास्त्र · व्यवहार · रसायन विज्ञान',
+    searchPlaceholder:
+      'खोजें: शिवापिथेकस, नर्मदा मानव, आग की खोज, भीमबेटका, डेनिसोवन...',
+    searchBtn: 'खोजें',
+    searchingBtn: 'खोज जारी...',
+    synthBtn: 'AI संश्लेषण',
+    synthesizingBtn: 'बन रहा है...',
+    offlineDossier: 'पूर्व-सूचीबद्ध शोध अभिलेख',
+    aiRecord: 'AI-संश्लेषित अभिलेख',
+    historyHeader: 'इतिहास और व्यवहार',
+    biologyHeader: 'जीवविज्ञान और प्राणीशास्त्र',
+    chemistryHeader: 'रसायन विज्ञान और पाक कला',
+    loadBtn: '5-Pillar संग्रह में जोड़ें',
+    aiStripPrefix: 'इसके लिए साथी AI इंजन खोलें:',
+    archiveStripTitle: 'डिजिटल लाइब्रेरी और विश्वकोश में जांचें',
+  },
+  or: {
+    engineTitle: 'ଆଦିମାନବ ମଲ୍ଟି-AI ସର୍ଚ୍ଚ ଇଞ୍ଜିନ୍',
+    subtitle: 'ଇତିହାସ · ଜୀବବିଜ୍ଞାନ · ପ୍ରାଣୀବିଜ୍ଞାନ · ଆଚରଣ · ରସାୟନ ବିଜ୍ଞାନ',
+    searchPlaceholder:
+      'ଖୋଜନ୍ତୁ: ଶିବାପିଥେକସ୍, ନର୍ମଦା ମାନବ, ନିଆଁର ଆବିଷ୍କାର, ଭୀମବେଟକା, ଡେନିସୋଭାନ୍...',
+    searchBtn: 'ଖୋଜନ୍ତୁ',
+    searchingBtn: 'ଖୋଜୁଛି...',
+    synthBtn: 'AI ବିଶ୍ଳେଷଣ',
+    synthesizingBtn: 'ପ୍ରସ୍ତୁତ ହେଉଛି...',
+    offlineDossier: 'ପୂର୍ବ-ସୂଚୀବଦ୍ଧ ଗବେଷଣା ନଥି',
+    aiRecord: 'AI-ପ୍ରସ୍ତୁତ ନଥି',
+    historyHeader: 'ଇତିହାସ ଏବଂ ଆଚରଣ',
+    biologyHeader: 'ଜୀବବିଜ୍ଞାନ ଏବଂ ପ୍ରାଣୀବିଜ୍ଞାନ',
+    chemistryHeader: 'ରସାୟନ ବିଜ୍ଞାନ ଏବଂ ଖାଦ୍ୟ ପ୍ରକ୍ରିୟା',
+    loadBtn: '5-Pillar ଆର୍କାଇଭ୍‌ରେ ଯୋଡ଼ନ୍ତୁ',
+    aiStripPrefix: 'ଏହା ପାଇଁ ସହଯୋଗୀ AI ଇଞ୍ଜିନ୍ ଖୋଲନ୍ତୁ:',
+    archiveStripTitle: 'ଡିଜିଟାଲ୍ ଲାଇବ୍ରେରୀ ଏବଂ ବିଶ୍ୱକୋଷରେ ଯାଞ୍ଚ କରନ୍ତୁ',
+  },
+};
+
+function getLocalizedTopicDisplay(topic: PreIndexedTopic, lang: SearchLangCode) {
+  if (lang === 'en') {
+    return {
+      title: topic.title,
+      shortLabel: topic.shortLabel,
+      category: topic.category,
+      historyAndBehavior: topic.historyAndBehavior,
+      biologyAndZoology: topic.biologyAndZoology,
+      chemistryAndGastronomy: topic.chemistryAndGastronomy,
+    };
+  }
+  const translated = TOPIC_TRANSLATIONS[topic.id]?.[lang];
+  if (!translated) {
+    return {
+      title: topic.title,
+      shortLabel: topic.shortLabel,
+      category: topic.category,
+      historyAndBehavior: topic.historyAndBehavior,
+      biologyAndZoology: topic.biologyAndZoology,
+      chemistryAndGastronomy: topic.chemistryAndGastronomy,
+    };
+  }
+  return translated;
+}
+
 function toActiveView(topic: PreIndexedTopic): ActiveTopicView {
   return {
+    id: topic.id,
     title: topic.title,
     category: topic.category,
     era: topic.era,
@@ -58,6 +169,7 @@ export const PaleoSearchEngine: React.FC<PaleoSearchEngineProps> = ({
   externalKeyword,
   onImportNewStudy,
 }) => {
+  const [lang, setLang] = useState<SearchLangCode>('en');
   const [query, setQuery] = useState('');
   const [loading, setLoading] = useState(false);
   const [activeTopic, setActiveTopic] = useState<ActiveTopicView>(() =>
@@ -67,6 +179,8 @@ export const PaleoSearchEngine: React.FC<PaleoSearchEngineProps> = ({
     text: string;
     tone: 'info' | 'success' | 'error';
   } | null>(null);
+
+  const labels = UI_LABELS[lang];
 
   // Sync clicks from the MigrationHeaderBanner corridor nodes
   useEffect(() => {
@@ -103,7 +217,7 @@ export const PaleoSearchEngine: React.FC<PaleoSearchEngineProps> = ({
         setStatusMsg({
           text:
             data?.error ??
-            'Unable to complete live synthesis right now. Try browsing the pre-indexed topics below.',
+            'Unable to complete live synthesis right now. Try browsing the 11 pre-indexed topics below.',
           tone: 'error',
         });
         return;
@@ -112,6 +226,7 @@ export const PaleoSearchEngine: React.FC<PaleoSearchEngineProps> = ({
       if (data?.topicSummary && data?.study) {
         const synthesizedStudy = buildCaseStudyFromPayload(data.study);
         setActiveTopic({
+          id: null,
           ...data.topicSummary,
           studyPayload: data.study,
           source: 'ai',
@@ -129,7 +244,7 @@ export const PaleoSearchEngine: React.FC<PaleoSearchEngineProps> = ({
       }
     } catch {
       setStatusMsg({
-        text: 'Could not reach the research synthesis endpoint. Offline pre-indexed topics and external academic links remain available below.',
+        text: 'Could not reach the research synthesis endpoint. All 11 pre-indexed topics and external academic links remain available below.',
         tone: 'error',
       });
     } finally {
@@ -143,17 +258,25 @@ export const PaleoSearchEngine: React.FC<PaleoSearchEngineProps> = ({
     const cleanQ = rawQ.toLowerCase();
     if (!cleanQ) return;
 
-    const localMatch = PRE_INDEXED_TOPICS.find(
-      (item) =>
+    const localMatch = PRE_INDEXED_TOPICS.find((item) => {
+      const hi = TOPIC_TRANSLATIONS[item.id]?.hi;
+      const or = TOPIC_TRANSLATIONS[item.id]?.or;
+      return (
         item.title.toLowerCase().includes(cleanQ) ||
         item.shortLabel.toLowerCase().includes(cleanQ) ||
-        item.keywords.some((k) => cleanQ.includes(k.toLowerCase()))
-    );
+        item.keywords.some((k) => cleanQ.includes(k.toLowerCase())) ||
+        hi?.title.toLowerCase().includes(cleanQ) ||
+        hi?.keywords?.some((k) => rawQ.includes(k)) ||
+        or?.title.toLowerCase().includes(cleanQ) ||
+        or?.keywords?.some((k) => rawQ.includes(k))
+      );
+    });
 
     if (localMatch) {
       setActiveTopic(toActiveView(localMatch));
+      const disp = getLocalizedTopicDisplay(localMatch, lang);
       setStatusMsg({
-        text: `Matched pre-indexed dossier: "${localMatch.title}". Click "Synthesize with AI" for a fresh custom analysis.`,
+        text: `Matched pre-indexed dossier: "${disp.title}".`,
         tone: 'info',
       });
       return;
@@ -161,6 +284,13 @@ export const PaleoSearchEngine: React.FC<PaleoSearchEngineProps> = ({
 
     await runLiveAISearch(rawQ);
   };
+
+  const activePreIndexed = activeTopic.id
+    ? PRE_INDEXED_TOPICS.find((t) => t.id === activeTopic.id)
+    : undefined;
+  const displayActive = activePreIndexed
+    ? getLocalizedTopicDisplay(activePreIndexed, lang)
+    : activeTopic;
 
   const linkQuery = query.trim() || activeTopic.title;
 
@@ -170,16 +300,41 @@ export const PaleoSearchEngine: React.FC<PaleoSearchEngineProps> = ({
       aria-label="Paleo and Bio-Gastronomy Search Engine"
       className="expedition-card rounded-xl p-5 sm:p-6"
     >
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-2 border-b border-[#8a6c4b]/30 pb-3">
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-3 border-b border-[#8a6c4b]/30 pb-3">
         <div className="flex items-center gap-2 text-amber-300">
           <Compass className="h-4 w-4 shrink-0" aria-hidden="true" />
           <h2 className="text-sm font-semibold tracking-wide uppercase">
-            Paleo Search Engine
+            {labels.engineTitle}
           </h2>
         </div>
-        <p className="text-xs text-[#b8b2a6]">
-          History · Biology · Zoology · Behavior · Chemistry
-        </p>
+
+        <div className="flex flex-wrap items-center gap-3">
+          <p className="hidden text-xs text-[#b8b2a6] sm:block">
+            {labels.subtitle}
+          </p>
+          <div
+            role="group"
+            aria-label="Search engine display language"
+            className="flex items-center gap-0.5 rounded-lg border border-[#8a6c4b]/35 bg-[#091812] p-1"
+          >
+            <Languages className="mx-1.5 h-3.5 w-3.5 text-amber-300" aria-hidden="true" />
+            {LANG_OPTIONS.map((item) => (
+              <button
+                key={item.code}
+                type="button"
+                onClick={() => setLang(item.code)}
+                aria-pressed={lang === item.code}
+                className={`cursor-pointer whitespace-nowrap rounded-md px-2.5 py-1 text-xs font-semibold transition-colors ${
+                  lang === item.code
+                    ? 'bg-amber-600 text-amber-50'
+                    : 'text-[#d6cfc2] hover:text-amber-200'
+                }`}
+              >
+                {item.label}
+              </button>
+            ))}
+          </div>
+        </div>
       </div>
 
       {/* Search Form */}
@@ -193,7 +348,7 @@ export const PaleoSearchEngine: React.FC<PaleoSearchEngineProps> = ({
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search: Sivapithecus, Narmada human, fire cooking, Bhimbetka, El Sidrón, Denisovan..."
+            placeholder={labels.searchPlaceholder}
             aria-label="Search archaeological and bio-gastronomy topics"
             className="h-10 w-full rounded-lg border border-[#8a6c4b]/45 bg-[#091b14]/90 pr-4 pl-10 text-sm text-[#f5f1e8] placeholder:text-[#8f897d] focus:border-amber-400 focus:outline-none"
           />
@@ -205,7 +360,7 @@ export const PaleoSearchEngine: React.FC<PaleoSearchEngineProps> = ({
             className="inline-flex h-10 cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-lg bg-gradient-to-br from-amber-600 to-amber-700 px-4 text-xs font-semibold text-amber-50 transition-opacity hover:from-amber-500 hover:to-amber-600 disabled:cursor-not-allowed disabled:opacity-45"
           >
             <Search className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>{loading ? 'Searching...' : 'Search'}</span>
+            <span>{loading ? labels.searchingBtn : labels.searchBtn}</span>
           </button>
           <button
             type="button"
@@ -215,7 +370,7 @@ export const PaleoSearchEngine: React.FC<PaleoSearchEngineProps> = ({
             className="inline-flex h-10 cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-lg border border-emerald-500/50 bg-emerald-950/60 px-3.5 text-xs font-medium text-emerald-200 transition-colors hover:border-emerald-400 hover:bg-emerald-900/70 disabled:cursor-not-allowed disabled:opacity-45"
           >
             <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>{loading ? 'Synthesizing...' : 'Synthesize AI'}</span>
+            <span>{loading ? labels.synthesizingBtn : labels.synthBtn}</span>
           </button>
         </div>
       </form>
@@ -227,7 +382,8 @@ export const PaleoSearchEngine: React.FC<PaleoSearchEngineProps> = ({
         className="mt-3.5 flex flex-wrap gap-1.5"
       >
         {PRE_INDEXED_TOPICS.map((topic) => {
-          const isActive = activeTopic.title === topic.title;
+          const isActive = activeTopic.id === topic.id;
+          const localized = getLocalizedTopicDisplay(topic, lang);
           return (
             <button
               key={topic.id}
@@ -244,7 +400,7 @@ export const PaleoSearchEngine: React.FC<PaleoSearchEngineProps> = ({
                   : 'border-[#8a6c4b]/35 bg-[#0a1d16]/75 text-[#d6cfc2] hover:border-amber-500/60 hover:text-[#f5f1e8]'
               }`}
             >
-              {topic.shortLabel}
+              {localized.shortLabel}
             </button>
           );
         })}
@@ -258,8 +414,8 @@ export const PaleoSearchEngine: React.FC<PaleoSearchEngineProps> = ({
             statusMsg.tone === 'error'
               ? 'border-red-500/50 bg-red-950/50 text-red-200'
               : statusMsg.tone === 'success'
-              ? 'border-emerald-500/50 bg-emerald-950/50 text-emerald-200'
-              : 'border-amber-500/35 bg-[#12261e]/85 text-[#d6cfc2]'
+                ? 'border-emerald-500/50 bg-emerald-950/50 text-emerald-200'
+                : 'border-amber-500/35 bg-[#12261e]/85 text-[#d6cfc2]'
           }`}
         >
           {statusMsg.text}
@@ -271,14 +427,14 @@ export const PaleoSearchEngine: React.FC<PaleoSearchEngineProps> = ({
         <div className="flex flex-col gap-3 border-b border-[#8a6c4b]/25 pb-3.5 sm:flex-row sm:items-start sm:justify-between">
           <div>
             <p className="text-xs text-amber-300">
-              {activeTopic.category}
+              {displayActive.category}
               <span aria-hidden="true" className="mx-1.5 text-[#8a6c4b]">·</span>
               <span className="text-[#b8b2a6]">
-                {activeTopic.source === 'ai' ? 'AI-synthesized record' : 'Pre-indexed dossier'}
+                {activeTopic.source === 'ai' ? labels.aiRecord : labels.offlineDossier}
               </span>
             </p>
             <h3 className="mt-1 text-lg font-semibold text-[#f5f1e8]">
-              {activeTopic.title}
+              {displayActive.title}
             </h3>
             <p className="font-mono-num mt-0.5 text-xs text-[#a8a296]">
               {activeTopic.era}
@@ -298,45 +454,44 @@ export const PaleoSearchEngine: React.FC<PaleoSearchEngineProps> = ({
             className="inline-flex h-9 shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-lg bg-emerald-700 px-3.5 text-xs font-semibold text-emerald-50 transition-colors hover:bg-emerald-600"
           >
             <PlusCircle className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>Load into 5-Pillar Archive</span>
+            <span>{labels.loadBtn}</span>
           </button>
         </div>
 
         <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-3">
           <div className="border-t border-[#8a6c4b]/25 pt-3 md:border-t-0 md:pt-0">
             <h4 className="text-xs font-semibold tracking-wide text-amber-300 uppercase">
-              History &amp; Behavior
+              {labels.historyHeader}
             </h4>
             <p className="mt-1.5 text-xs leading-relaxed text-[#d6cfc2]">
-              {activeTopic.historyAndBehavior}
+              {displayActive.historyAndBehavior}
             </p>
           </div>
 
           <div className="border-t border-[#8a6c4b]/25 pt-3 md:border-t-0 md:pt-0">
             <h4 className="text-xs font-semibold tracking-wide text-emerald-300 uppercase">
-              Biology &amp; Zoology
+              {labels.biologyHeader}
             </h4>
             <p className="mt-1.5 text-xs leading-relaxed text-[#d6cfc2]">
-              {activeTopic.biologyAndZoology}
+              {displayActive.biologyAndZoology}
             </p>
           </div>
 
           <div className="border-t border-[#8a6c4b]/25 pt-3 md:border-t-0 md:pt-0">
             <h4 className="text-xs font-semibold tracking-wide text-teal-300 uppercase">
-              Chemistry &amp; Gastronomy
+              {labels.chemistryHeader}
             </h4>
             <p className="mt-1.5 text-xs leading-relaxed text-[#d6cfc2]">
-              {activeTopic.chemistryAndGastronomy}
+              {displayActive.chemistryAndGastronomy}
             </p>
           </div>
         </div>
 
         {/* Unified Multi-AI, Digital Library & Encyclopedia Research Hub */}
         <div className="mt-4 space-y-3 border-t border-[#8a6c4b]/25 pt-3.5 text-xs">
-          {/* Row 1: Companion AI Research Engines */}
           <div>
             <p className="mb-2 text-[11px] font-medium tracking-wide text-amber-300">
-              Launch companion AI engines for “{linkQuery}”
+              {labels.aiStripPrefix} “{linkQuery}”
             </p>
             <div className="flex flex-wrap gap-2">
               <a
@@ -384,10 +539,9 @@ export const PaleoSearchEngine: React.FC<PaleoSearchEngineProps> = ({
             </div>
           </div>
 
-          {/* Row 2: Digital Libraries, Databases & Encyclopedias */}
           <div>
             <p className="mb-2 text-[11px] font-medium tracking-wide text-[#d6cfc2]">
-              Cross-verify in digital libraries &amp; encyclopedias
+              {labels.archiveStripTitle}
             </p>
             <div className="flex flex-wrap gap-2">
               <a
