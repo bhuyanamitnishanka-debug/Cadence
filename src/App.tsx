@@ -15,6 +15,7 @@ import {
 import { ArchiveSidebar } from './components/ArchiveSidebar';
 import { ClaudeResearchSearch } from './components/ClaudeResearchSearch';
 import { ChatGPTResearchSearch } from './components/ChatGPTResearchSearch';
+import { CadenceCinematicIntro } from './components/CadenceCinematicIntro';
 import { ComparativeCharts } from './components/ComparativeCharts';
 import { CompareAllTable } from './components/CompareAllTable';
 import { CopilotResearchSearch } from './components/CopilotResearchSearch';
@@ -40,6 +41,7 @@ type ActiveHub =
   | 'copilot-research'
   | 'claude-research'
   | 'chatgpt-research'
+  | 'cinematic-intro'
   | 'documentary';
 
 const NAV_TABS: { id: ActiveHub; label: string; icon: typeof Compass }[] = [
@@ -51,6 +53,7 @@ const NAV_TABS: { id: ActiveHub; label: string; icon: typeof Compass }[] = [
   { id: 'copilot-research', label: 'Copilot Research Search', icon: Sparkles },
   { id: 'claude-research', label: 'Claude Research Search', icon: BookOpenCheck },
   { id: 'chatgpt-research', label: 'ChatGPT Research Search', icon: Sparkles },
+  { id: 'cinematic-intro', label: 'Cadence Cinematic Intro', icon: Film },
   { id: 'documentary', label: 'Documentary', icon: Film },
 ];
 
@@ -427,7 +430,12 @@ export function App() {
               <div role="tabpanel"><ChatGPTResearchSearch /></div>
             )}
 
-            {/* Hub 9: Documentary Screening Room */}
+            {/* Hub 9: Cadence Cinematic Introduction */}
+            {activeHub === 'cinematic-intro' && (
+              <div role="tabpanel"><CadenceCinematicIntro /></div>
+            )}
+
+            {/* Hub 10: Documentary Screening Room */}
             {activeHub === 'documentary' && (
               <div role="tabpanel">
                 <DocumentaryPlayer />
