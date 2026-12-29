@@ -1,5 +1,8 @@
 # Paleo-Ayurveda Research Workstation
 
+**Live Demo (GitHub Pages):** [https://bhuyanamitnishanka-debug.github.io/Cadence/](https://bhuyanamitnishanka-debug.github.io/Cadence/)  
+**Repository:** [https://github.com/bhuyanamitnishanka-debug/Cadence](https://github.com/bhuyanamitnishanka-debug/Cadence)
+
 A unified, multi-tab academic research workstation and scientific data visualization dashboard styled as a **Discovery Wildlife & Out-of-Africa Jungle Expedition** console. It bridges evolutionary anthropology, archaeological food-processing sites, classical South Asian *Saṃskāra* frameworks, compound identifiers (FooDB / IMPPAT), theoretical gut-brain biochemical pathways, and *Charaka Saṃhitā* textual references.
 
 > **Research Scope Notice:** This application is intended strictly for historical, archaeological, ethnobotanical, and biochemical literature exploration. It is **not** a medical diagnosis tool, clinical decision system, or dietary prescription app.
@@ -40,6 +43,7 @@ A unified, multi-tab academic research workstation and scientific data visualiza
 ## Project Structure
 
 ```text
+├── .github/workflows/static.yml        # Automated Vite build & GitHub Pages deployment
 ├── index.html                          # Entry HTML, metadata, Google Fonts (IBM Plex Sans / Mono)
 ├── server.ts                           # Express + Vite server with POST /api/paleo-search
 ├── vite.config.ts                      # Vite config with relative base: './'
@@ -84,9 +88,18 @@ Available scripts:
 | `npm run preview` | Serves the production build locally for inspection |
 | `npm run lint` | Runs TypeScript type-checking (`tsc --noEmit`) |
 
-### Static Deployment (GitHub Pages)
+### Deployment (GitHub Pages)
 
-`vite.config.ts` sets `base: './'` so built assets resolve cleanly on GitHub Pages. Build the static bundle and publish `dist/` with `gh-pages`:
+The included `.github/workflows/static.yml` workflow builds the Vite bundle (`npm install && npm run build`) and deploys `./dist` directly to GitHub Pages on every push to `main`:
+
+1. Sync/push this repository to GitHub (`main` branch).
+2. In your GitHub repo, open **Settings → Pages** and confirm **Source** is set to **GitHub Actions**.
+3. Wait for the **Deploy Vite app to GitHub Pages** workflow under **Actions** to turn green, then open:  
+   `https://bhuyanamitnishanka-debug.github.io/Cadence/`
+
+`vite.config.ts` sets `base: './'` so all bundled assets load cleanly under the `/Cadence/` subpath.
+
+To publish manually from a local machine instead:
 
 ```bash
 npm run lint
