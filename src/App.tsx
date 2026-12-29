@@ -8,10 +8,12 @@ import {
   Layers,
   Menu,
   ShieldAlert,
+  Sparkles,
 } from 'lucide-react';
 import { ArchiveSidebar } from './components/ArchiveSidebar';
 import { ComparativeCharts } from './components/ComparativeCharts';
 import { CompareAllTable } from './components/CompareAllTable';
+import { CopilotResearchSearch } from './components/CopilotResearchSearch';
 import { FivePillarGrid } from './components/FivePillarGrid';
 import { JsonImportPanel } from './components/JsonImportPanel';
 import { MigrationHeaderBanner } from './components/MigrationHeaderBanner';
@@ -29,7 +31,8 @@ type ActiveHub =
   | 'five-pillar'
   | 'cross-matrix'
   | 'charts'
-  | 'json-studio';
+  | 'json-studio'
+  | 'copilot-research';
 
 const NAV_TABS: { id: ActiveHub; label: string; icon: typeof Compass }[] = [
   { id: 'search-explorer', label: 'Adimanav AI Search', icon: Compass },
@@ -37,6 +40,7 @@ const NAV_TABS: { id: ActiveHub; label: string; icon: typeof Compass }[] = [
   { id: 'cross-matrix', label: 'Cross-Study Matrix', icon: Database },
   { id: 'charts', label: 'Biochemical Charts', icon: BarChart3 },
   { id: 'json-studio', label: 'JSON Schema Studio', icon: FileJson2 },
+  { id: 'copilot-research', label: 'Copilot Research Search', icon: Sparkles },
 ];
 
 export function App() {
@@ -387,6 +391,16 @@ export function App() {
             {activeHub === 'json-studio' && (
               <div role="tabpanel">
                 <JsonImportPanel onImportStudies={handleImportStudies} />
+              </div>
+            )}
+
+            {/* Hub 6: Copilot Research Search (Prehistoric Sunrise & Evidence Review) */}
+            {activeHub === 'copilot-research' && (
+              <div role="tabpanel">
+                <CopilotResearchSearch
+                  archiveStudies={allStudies}
+                  onTransferToArchive={(study) => handleImportStudies([study])}
+                />
               </div>
             )}
 

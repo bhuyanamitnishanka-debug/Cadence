@@ -20,12 +20,13 @@ A unified, multi-tab academic research workstation and scientific data visualiza
   - Interactive 4-node timeline connecting **Shivalik Hills, India** (*Sivapithecus & Ramapithecus*, `~12.5 – 8.5 Mya`), **East African Rift Valley** (`~300 – 70 kya`), **Narmada Valley & Bhimbetka** (`~300 – 30 kya`), and **Les Pradelles & El Sidrón** (`~57 kya`).
   - Clicking any node switches straight to the **Adimanav AI Search** hub, updates the search bar and dossier (including on repeated clicks of the same node), and smoothly scrolls into view.
 
-- **5-Tab Multi-Hub Research Console**
+- **6-Tab Multi-Hub Research Console**
   1. **Adimanav AI Search (`PaleoSearchEngine`)** — 11 pre-indexed offline topics with English and Hindi keyword matching, 3-dimension briefs (*History & Behavior*, *Biology & Zoology*, *Chemistry & Gastronomy*), one-click **Load into 5-Pillar Archive**, direct **Google Scholar / PubMed / FooDB** links, and server-side live AI synthesis via `POST /api/paleo-search` when `GEMINI_API_KEY` is configured in the server environment (**Settings > Secrets**).
   2. **5-Pillar Deep Analysis (`FivePillarGrid`)** — Study masthead, 4-column thermal/pH/duration/compound telemetry strip, and full 5-pillar comparative breakdown (*Saṃskāra* processing method, FooDB/IMPPAT compounds, gut-brain pathway, *Charaka Saṃhitā* citation, and literature review).
   3. **Cross-Study Matrix (`CompareAllTable`)** — Side-by-side alignment of every archived record; click any study to jump to its 5-pillar view.
   4. **Biochemical Charts (`ComparativeCharts`)** — Recharts **RadarChart** (Thermal, pH Shift, Microbial, Retention, Textual indices) and interactive **BarChart** with **pH / Temp (°C) / Time (hrs)** toggles; click any bar to focus that study in the 5-pillar view.
   5. **JSON Schema Studio (`JsonImportPanel`)** — Paste a single structured JSON study object or an array of objects to validate and add new study records directly into the sidebar, 5-pillar view, matrix, and charts. Includes a **Schema guide** and **Load sample JSON** button (*Andean Freeze-Thaw Chuño Leaching*). Imported records persist in browser `localStorage` (`paleo_ayurveda_explorer_imported_v1`).
+  6. **Copilot Research Search (`CopilotResearchSearch` + `ResearchEvidencePanel`)** — Bright prehistoric sunrise valley workspace with warm parchment panels and terracotta controls, bilingual **English / हिन्दी** query mode, 4-tier evidence verification (**Established / Preliminary / Hypothetical / Unverified**), citation explorer, direct **Google Scholar / PubMed / Semantic Scholar / FooDB** links, **Transfer to 5-Pillar Archive**, and **Export JSON**. Uses local archive dossiers and optional `/api/paleo-search` synthesis (does not claim an authenticated Microsoft Copilot backend unless separately configured).
 
 ---
 
@@ -33,8 +34,8 @@ A unified, multi-tab academic research workstation and scientific data visualiza
 
 - **Framework:** React 19 + TypeScript + Vite (`base: './'` for relative asset paths / GitHub Pages compatibility)
 - **Backend Proxy:** Express (`server.ts`) with `@google/genai` server-side `/api/paleo-search` endpoint
-- **Styling:** Tailwind CSS v4 (layered rainforest canopy, waterfall mist, cave basalt, and terracotta earth theme with `IBM Plex Sans` and `IBM Plex Mono`)
-- **Charts:** Recharts
+- **Styling:** Tailwind CSS v4 (layered rainforest canopy, waterfall mist, cave basalt, and terracotta earth theme with a warm parchment & sunrise valley workspace in the Copilot Research Search tab; `IBM Plex Sans` and `IBM Plex Mono`)
+- **Charts:** Recharts (`react-is` declared explicitly for clean `npm install --legacy-peer-deps` builds)
 - **Icons:** Lucide React
 - **Persistence:** Browser `localStorage` (no login required)
 
@@ -49,17 +50,21 @@ A unified, multi-tab academic research workstation and scientific data visualiza
 ├── vite.config.ts                      # Vite config with relative base: './'
 ├── src/
 │   ├── main.tsx                        # React root mount
-│   ├── index.css                       # Layered jungle/waterfall/cave expedition tokens & utilities
-│   ├── types.ts                        # TypeScript interfaces for case studies & 5-pillar schema
-│   ├── App.tsx                         # Unified 5-tab Research Workstation & corridor wiring
+│   ├── index.css                       # Expedition canopy tokens, parchment theme & mist animation
+│   ├── types.ts                        # Case study, 5-pillar & evidence verification types
+│   ├── App.tsx                         # Unified 6-tab Research Workstation & corridor wiring
+│   ├── assets/images/                  # Bundled prehistoric valley sunrise scenery asset
 │   ├── data/
 │   │   ├── caseStudies.ts              # 3 canonical case studies + sample import JSON template
 │   │   └── preIndexedTopics.ts         # 11 offline pre-indexed Paleo-Ayurveda dossiers
 │   ├── utils/
-│   │   └── importParser.ts             # JSON validation, normalization, localStorage & export helpers
+│   │   ├── importParser.ts             # JSON validation, normalization, localStorage & export helpers
+│   │   └── researchExport.ts           # Structured research brief JSON exporter
 │   └── components/
 │       ├── MigrationHeaderBanner.tsx   # Interactive 4-node evolutionary corridor header banner
 │       ├── PaleoSearchEngine.tsx       # Dual-mode search engine (11 instant topics + live AI)
+│       ├── CopilotResearchSearch.tsx   # Sixth tab: bilingual search, scenery & evidence review
+│       ├── ResearchEvidencePanel.tsx   # 4-tier evidence verification & citation explorer
 │       ├── ArchiveSidebar.tsx          # Searchable left sidebar, mode toggle, mobile drawer
 │       ├── FivePillarGrid.tsx          # Single-study 5-pillar comparative grid
 │       ├── CompareAllTable.tsx         # Side-by-side cross-study comparative matrix
@@ -90,14 +95,14 @@ Available scripts:
 
 ### Deployment (GitHub Pages)
 
-The included `.github/workflows/static.yml` workflow builds the Vite bundle (`npm install && npm run build`) and deploys `./dist` directly to GitHub Pages on every push to `main`:
+The included `.github/workflows/static.yml` workflow builds the Vite bundle (`npm install --legacy-peer-deps && npm run build`) and deploys `./dist` directly to GitHub Pages on every push to `main`:
 
 1. Sync/push this repository to GitHub (`main` branch).
 2. In your GitHub repo, open **Settings → Pages** and confirm **Source** is set to **GitHub Actions**.
 3. Wait for the **Deploy Vite app to GitHub Pages** workflow under **Actions** to turn green, then open:  
    `https://bhuyanamitnishanka-debug.github.io/Cadence/`
 
-`vite.config.ts` sets `base: './'` so all bundled assets load cleanly under the `/Cadence/` subpath.
+`vite.config.ts` sets `base: './'` so all bundled scripts, styles, and the prehistoric valley image load cleanly under the `/Cadence/` subpath.
 
 To publish manually from a local machine instead:
 
@@ -107,7 +112,18 @@ npm run build
 npx gh-pages -d dist
 ```
 
-On static-only hosting (without the Express `server.ts` backend), all 11 pre-indexed dossiers, charts, JSON import/export, and external academic links run directly in the browser.
+On static-only hosting (without the Express `server.ts` backend), all 11 pre-indexed dossiers, the **Copilot Research Search** tab, evidence verification, charts, JSON import/export, and external academic links run directly in the browser.
+
+---
+
+## Evidence Verification Tiers
+
+In the **Copilot Research Search** tab, every finding is labeled to avoid conflating hypotheses with established science:
+
+- **Established** — Supported by peer-reviewed archaeological data or indexed FooDB/IMPPAT compound records.
+- **Preliminary** — Limited sample sizes, early analytical studies, or model-assisted summaries needing source verification.
+- **Hypothetical** — Plausible biochemical or gut-brain pathway models not demonstrated as clinical outcomes.
+- **Unverified** — Classical textual analogies and open research questions awaiting assay or excavation evidence.
 
 ---
 

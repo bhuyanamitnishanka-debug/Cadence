@@ -81,3 +81,48 @@ export interface CaseStudy {
     citations: LiteratureCitation[];
   };
 }
+
+export type EvidenceTier =
+  | 'established'
+  | 'preliminary'
+  | 'hypothetical'
+  | 'unverified';
+
+export interface VerifiedFinding {
+  id: string;
+  claim: string;
+  tier: EvidenceTier;
+  domain: 'Archaeology' | 'Biology & Zoology' | 'Biochemistry' | 'Textual Parallel' | 'Gut-Brain Model';
+  rationale: string;
+}
+
+export interface CitationSource {
+  id: string;
+  title: string;
+  authors?: string;
+  year?: string;
+  source: string;
+  identifier?: string;
+  url: string;
+  tier: EvidenceTier;
+}
+
+export interface ResearchBriefRecord {
+  id: string;
+  query: string;
+  language: 'en' | 'hi';
+  generatedAt: string;
+  mode: 'offline-archive' | 'ai-synthesis';
+  title: string;
+  era: string;
+  category: string;
+  summary: {
+    historyAndBehavior: string;
+    biologyAndZoology: string;
+    chemistryAndGastronomy: string;
+  };
+  findings: VerifiedFinding[];
+  citations: CitationSource[];
+  linkedStudyPayload: Omit<CaseStudy, 'id' | 'isUserImported'>;
+}
+
