@@ -1,76 +1,83 @@
-export type HabitCategory =
-  | 'Health'
-  | 'Focus'
-  | 'Learning'
-  | 'Mindfulness'
-  | 'Craft';
-
-export type TimeOfDay = 'Morning' | 'Afternoon' | 'Evening' | 'Anytime';
-
-export type HabitType = 'boolean' | 'numeric';
-
-export type NavTab = 'today' | 'progress' | 'habits' | 'journal';
-
-export type DateRangeKey = '7d' | '30d' | '90d' | 'all';
-
-export type TaskPriority = 'high' | 'normal';
-
-export interface Habit {
-  id: string;
+export interface CompoundEntry {
   name: string;
-  description?: string;
-  category: HabitCategory;
-  timeOfDay: TimeOfDay;
-  type: HabitType;
-  targetValue?: number;
-  unit?: string;
-  stepSize?: number;
-  /** Weekday indices: 0 = Sun, 1 = Mon, ... 6 = Sat */
-  scheduleDays: number[];
-  createdAt: string; // YYYY-MM-DD
-  archived: boolean;
+  chemicalClass: string;
+  databaseSource: 'FooDB' | 'IMPPAT' | 'FooDB / IMPPAT';
+  databaseId: string;
+  role: string;
+  abundanceNote?: string;
 }
 
-export type HabitLogValue = boolean | number;
-
-export interface DailyLog {
-  habitValues: Record<string, HabitLogValue>;
-  note: string;
+export interface PathwayStep {
+  stage: string;
+  label: string;
+  mechanism: string;
 }
 
-export interface Task {
+export interface CharakaReference {
+  locus: string;
+  sectionTitle: string;
+  sanskritExcerpt: string;
+  keyTerms: { term: string; gloss: string }[];
+  commentary: string;
+}
+
+export interface LiteratureCitation {
+  authors: string;
+  year: string;
+  title: string;
+  journal: string;
+  focus: string;
+}
+
+export interface ComparativeMetrics {
+  /** Normalized 0–100 research index values for cross-study radar visualization */
+  thermalEnergy: number;
+  phTransformation: number;
+  microbialSynergy: number;
+  nutrientRetention: number;
+  textualContinuity: number;
+}
+
+export interface CaseStudy {
   id: string;
   title: string;
-  date: string; // YYYY-MM-DD
-  completed: boolean;
-  priority: TaskPriority;
-  createdAt: number;
+  shortTitle: string;
+  siteRegion: string;
+  coordinates: string;
+  chronology: string;
+  evidenceType: string;
+  isUserImported?: boolean;
+  parameters: {
+    temperatureC: number;
+    temperatureLabel: string;
+    phValue: number;
+    phRangeLabel: string;
+    durationHours: number;
+    durationLabel: string;
+    matrix: string;
+  };
+  metrics: ComparativeMetrics;
+  /** Pillar 1: Processing Method (Samskara) */
+  processingMethod: {
+    samskaraClass: string;
+    summary: string;
+    steps: string[];
+  };
+  /** Pillar 2: Phytochemical & Nutrient Compounds */
+  compounds: CompoundEntry[];
+  /** Pillar 3: Gut-Brain Biochemical Pathway */
+  gutBrainPathway: {
+    overview: string;
+    steps: PathwayStep[];
+    modelCaveat: string;
+  };
+  /** Pillar 4: Charaka Samhita Reference */
+  charakaReference: CharakaReference;
+  /** Pillar 5: Literature Review Summary */
+  literatureReview: {
+    summary: string;
+    evidenceStrength: 'High' | 'Moderate' | 'Exploratory';
+    openQuestions: string[];
+    citations: LiteratureCitation[];
+  };
 }
-
-export interface AppState {
-  version: number;
-  habits: Habit[];
-  logs: Record<string, DailyLog>;
-  tasks: Task[];
-  seeded: boolean;
-}
-
-export const CATEGORIES: HabitCategory[] = [
-  'Health',
-  'Focus',
-  'Learning',
-  'Mindfulness',
-  'Craft',
-];
-
-export const TIMES_OF_DAY: TimeOfDay[] = [
-  'Morning',
-  'Afternoon',
-  'Evening',
-  'Anytime',
-];
-
-export const WEEKDAY_LABELS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'] as const;
-export const WEEKDAY_SHORT = ['S', 'M', 'T', 'W', 'T', 'F', 'S'] as const;
-export const STORAGE_KEY = 'cadence_v1_state';
-export const CURRENT_VERSION = 1;
