@@ -1,8 +1,11 @@
-import { ChangeEvent, useCallback, useEffect, useRef, useState } from 'react';
+import { ChangeEvent, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
+  Clapperboard,
+  Download,
   Film,
   Languages,
   Maximize2,
+  Music,
   Pause,
   Play,
   RotateCcw,
@@ -15,7 +18,7 @@ import {
 } from 'lucide-react';
 
 type LangCode = 'en' | 'hi' | 'or';
-type SourceMode = 'film' | 'animated' | 'custom';
+type SourceMode = 'film' | 'cinematic' | 'animated' | 'custom';
 
 type SceneType =
   | 'intro'
@@ -51,6 +54,76 @@ interface StoryChapter {
 
 const CHAPTER_DURATION_SEC = 45;
 const DEFAULT_VIDEO_SRC = './assets/aistudio/neanderthal-story_050f0ee7.mp4';
+const CINEMATIC_VIDEO_SRC = './assets/aistudio/cadence-neanderthal-narrated-cinematic_d3e4aa18.mp4';
+const ORIGINAL_SCORE_SRC = './assets/aistudio/cadence-original-score_4e5394f5.wav';
+const NARRATION_TRACK_SRC = './assets/aistudio/cadence-narration_18254c56.wav';
+
+interface CinematicScene {
+  index: number;
+  timeRange: string;
+  startSec: number;
+  title: string;
+  summary: string;
+}
+
+const CINEMATIC_SCENES: CinematicScene[] = [
+  {
+    index: 0,
+    timeRange: '00:00 – 00:09',
+    startSec: 0,
+    title: 'Before History Had a Name',
+    summary: 'Opening framing card introducing deep prehistoric time before written records.',
+  },
+  {
+    index: 1,
+    timeRange: '00:09 – 00:19',
+    startSec: 9,
+    title: 'Ira of the Valley',
+    summary: 'An imagined Neanderthal girl and her small band some fifty thousand years ago.',
+  },
+  {
+    index: 2,
+    timeRange: '00:19 – 00:29',
+    startSec: 19,
+    title: 'Learning the Land',
+    summary: 'Reading valley pathways, fresh tracks, water sources, and seasonal terrain.',
+  },
+  {
+    index: 3,
+    timeRange: '00:29 – 00:39',
+    startSec: 29,
+    title: 'Tools and Cooperation',
+    summary: 'Stone-knapping lessons and collective survival built on shared effort.',
+  },
+  {
+    index: 4,
+    timeRange: '00:39 – 00:49',
+    startSec: 39,
+    title: 'Knowledge Passed On',
+    summary: 'Intergenerational care, hearth maintenance, and plant knowledge across the band.',
+  },
+  {
+    index: 5,
+    timeRange: '00:49 – 00:59',
+    startSec: 49,
+    title: 'A Changing World',
+    summary: 'Climate shifts, long migrations, and encounters with modern human groups.',
+  },
+  {
+    index: 6,
+    timeRange: '00:59 – 01:09',
+    startSec: 59,
+    title: 'What the Evidence Can Tell Us',
+    summary: 'Distinguishing imagined narrative characters from stones, bones, hearths, and ancient DNA.',
+  },
+  {
+    index: 7,
+    timeRange: '01:09 – 01:17',
+    startSec: 69,
+    title: 'Cadence Closing Sequence',
+    summary: 'Cadence Documentary Theatre closing card connecting ancient memory to modern inquiry.',
+  },
+];
 
 const LANG_OPTIONS: { code: LangCode; label: string }[] = [
   { code: 'en', label: 'EN' },
@@ -62,6 +135,7 @@ const UI_TEXT: Record<
   LangCode,
   {
     originalFilm: string;
+    cinematicShort: string;
     animatedStoryboard: string;
     uploadVideo: string;
     replaceVideo: string;
@@ -76,10 +150,18 @@ const UI_TEXT: Record<
     chaptersHeading: string;
     chaptersNote: string;
     odiaFallbackNote: string;
+    cinematicHeading: string;
+    cinematicNote: string;
+    cinematicAudioHeading: string;
+    scoreLabel: string;
+    narrationLabel: string;
+    downloadWav: string;
+    cinematicProductionNote: string;
   }
 > = {
   en: {
     originalFilm: 'Original Film',
+    cinematicShort: 'Cinematic Short (1:17)',
     animatedStoryboard: 'Animated Storyboard',
     uploadVideo: 'Upload Video',
     replaceVideo: 'Replace Video',
@@ -96,9 +178,19 @@ const UI_TEXT: Record<
       'Imagined narrative grounded in archaeological evidence · Synced subtitles & AI voiceover',
     odiaFallbackNote:
       'No native Odia system voice found on this device — showing full Odia subtitles with Hindi speech fallback.',
+    cinematicHeading: '8-Scene Cinematic Outline (01:17)',
+    cinematicNote:
+      'Baked-in audio track · Browser AI voiceover is paused automatically to avoid overlap',
+    cinematicAudioHeading: 'Standalone Audio Stems (WAV)',
+    scoreLabel: 'Original Instrumental Score',
+    narrationLabel: 'Narration Track (English)',
+    downloadWav: 'Download WAV',
+    cinematicProductionNote:
+      'Production disclosure: This 77.5-second narrated short uses an offline synthetic English voice and an original computer-generated instrumental score. Story characters are imagined illustrations informed by archaeological and genetic research—not literal historical portraits.',
   },
   hi: {
     originalFilm: 'मूल फ़िल्म',
+    cinematicShort: 'सिनेमैटिक शॉर्ट (1:17)',
     animatedStoryboard: 'एनिमेटेड स्टोरीबोर्ड',
     uploadVideo: 'वीडियो अपलोड',
     replaceVideo: 'वीडियो बदलें',
@@ -115,9 +207,19 @@ const UI_TEXT: Record<
       'पुरातत्व प्रमाणों पर आधारित काल्पनिक कहानी · उपशीर्षक और AI वॉइस नैरेशन सहित',
     odiaFallbackNote:
       'इस डिवाइस पर ओडिया वॉइस उपलब्ध नहीं है — ओडिया उपशीर्षक के साथ हिन्दी वॉइस उपयोग की जा रही है।',
+    cinematicHeading: '8-दृश्य सिनेमैटिक रूपरेखा (01:17)',
+    cinematicNote:
+      'वीडियो में पहले से ऑडियो मौजूद है · ओवरलैप रोकने के लिए ब्राउज़र AI आवाज़ स्वतः रोकी गई है',
+    cinematicAudioHeading: 'अलग ऑडियो ट्रैक (WAV)',
+    scoreLabel: 'मूल वाद्य संगीत (Score)',
+    narrationLabel: 'नैरेशन ट्रैक (अंग्रेज़ी)',
+    downloadWav: 'WAV डाउनलोड',
+    cinematicProductionNote:
+      'प्रोडक्शन सूचना: इस 77.5-सेकंड के शॉर्ट वीडियो में ऑफ़लाइन सिंथेटिक अंग्रेज़ी आवाज़ और कंप्यूटर-जनित मूल वाद्य संगीत का उपयोग किया गया है। कहानी के पात्र पुरातत्व व आनुवंशिक शोध से प्रेरित काल्पनिक चित्रण हैं।',
   },
   or: {
     originalFilm: 'ମୂଳ ଫିଲ୍ମ',
+    cinematicShort: 'ସିନେମାଟିକ୍ ସର୍ଟ (1:17)',
     animatedStoryboard: 'ଆନିମେଟେଡ୍ ଷ୍ଟୋରିବୋର୍ଡ',
     uploadVideo: 'ଭିଡିଓ ଅପଲୋଡ୍',
     replaceVideo: 'ଭିଡିଓ ବଦଳାନ୍ତୁ',
@@ -134,6 +236,15 @@ const UI_TEXT: Record<
       'ପ୍ରତ୍ନତତ୍ତ୍ୱ ପ୍ରମାଣ ଉପରେ ଆଧାରିତ କାଳ୍ପନିକ କାହାଣୀ · ସବ୍‌ଟାଇଟଲ୍ ଓ AI ଭଏସ୍ ନ୍ୟାରେସନ୍ ସହିତ',
     odiaFallbackNote:
       'ଏହି ଡିଭାଇସ୍‌ରେ ଓଡ଼ିଆ ଭଏସ୍ ଉପଲବ୍ଧ ନାହିଁ — ସମ୍ପୂର୍ଣ୍ଣ ଓଡ଼ିଆ ସବ୍‌ଟାଇଟଲ୍ ସହିତ ହିନ୍ଦୀ ସ୍ୱର ବାଜୁଛି।',
+    cinematicHeading: '8-ଦୃଶ୍ୟ ସିନେମାଟିକ୍ ସୂଚୀ (01:17)',
+    cinematicNote:
+      'ଭିଡିଓରେ ପୂର୍ବରୁ ଅଡିଓ ଅଛି · ଦ୍ୱିତୀୟ ସ୍ୱର ନ ବାଜିବା ପାଇଁ ବ୍ରାଉଜର୍ AI ଭଏସ୍ ସ୍ୱୟଂ ବନ୍ଦ ରହେ',
+    cinematicAudioHeading: 'ପୃଥକ୍ ଅଡିଓ ଟ୍ରାକ୍ (WAV)',
+    scoreLabel: 'ମୂଳ ବାଦ୍ୟ ସଙ୍ଗୀତ (Score)',
+    narrationLabel: 'ନ୍ୟାରେସନ୍ ଟ୍ରାକ୍ (ଇଂରାଜୀ)',
+    downloadWav: 'WAV ଡାଉନଲୋଡ୍',
+    cinematicProductionNote:
+      'ପ୍ରଡକ୍ସନ୍ ସୂଚନା: ଏହି 77.5-ସେକେଣ୍ଡ୍‌ର ସିନେମାଟିକ୍ ସର୍ଟରେ ଅଫଲାଇନ୍ ସିନ୍ଥେଟିକ୍ ଇଂରାଜୀ ସ୍ୱର ଏବଂ କମ୍ପ୍ୟୁଟର୍-ସୃଷ୍ଟ ମୂଳ ବାଦ୍ୟ ସଙ୍ଗୀତ ବ୍ୟବହାର ହୋଇଛି। ଚରିତ୍ରଗୁଡ଼ିକ ପ୍ରତ୍ନତତ୍ତ୍ୱ ଓ ଜେନେଟିକ୍ ଗବେଷଣା ଉପରେ ଆଧାରିତ କାଳ୍ପନିକ ଚିତ୍ରଣ।',
   },
 };
 
@@ -1063,14 +1174,14 @@ export function DocumentaryPlayer() {
     return () => window.clearInterval(timer);
   }, [sourceMode, isPlaying]);
 
-  // Sync AI voiceover automatically across film, custom MP4, and animated modes
+  // Sync AI voiceover automatically in film, custom MP4, and animated modes (never overlap cinematic baked-in audio)
   useEffect(() => {
-    if (!isPlaying || !voiceEnabled) {
+    if (sourceMode === 'cinematic' || !isPlaying || !voiceEnabled) {
       stopSpeech();
       return;
     }
     speakChapter(activeChapter, lang);
-  }, [activeChapter, lang, isPlaying, voiceEnabled, speakChapter, stopSpeech]);
+  }, [sourceMode, activeChapter, lang, isPlaying, voiceEnabled, speakChapter, stopSpeech]);
 
   const handleModeSwitch = (nextMode: SourceMode) => {
     if (nextMode === 'custom' && !customVideo) {
@@ -1080,13 +1191,14 @@ export function DocumentaryPlayer() {
     stopSpeech();
     setMediaError('');
     setIsPlaying(false);
+    setCurrentTimeSec(0);
     videoRef.current?.pause();
     setSourceMode(nextMode);
   };
 
   const handleLanguageChange = (nextLang: LangCode) => {
     setLang(nextLang);
-    if (isPlaying && voiceEnabled) {
+    if (sourceMode !== 'cinematic' && isPlaying && voiceEnabled) {
       speakChapter(activeChapter, nextLang, true);
     }
   };
@@ -1181,9 +1293,34 @@ export function DocumentaryPlayer() {
     });
   };
 
-  const isVideoMode = sourceMode === 'film' || sourceMode === 'custom';
-  const activeVideoSrc =
-    sourceMode === 'custom' && customVideo ? customVideo.url : DEFAULT_VIDEO_SRC;
+  const isCinematicMode = sourceMode === 'cinematic';
+  const isVideoMode = sourceMode === 'film' || sourceMode === 'custom' || isCinematicMode;
+  const activeVideoSrc = isCinematicMode
+    ? CINEMATIC_VIDEO_SRC
+    : sourceMode === 'custom' && customVideo
+      ? customVideo.url
+      : DEFAULT_VIDEO_SRC;
+
+  const activeCinematicSceneIndex = useMemo(() => {
+    let idx = 0;
+    for (let i = 0; i < CINEMATIC_SCENES.length; i++) {
+      if (currentTimeSec >= CINEMATIC_SCENES[i].startSec) idx = i;
+    }
+    return idx;
+  }, [currentTimeSec]);
+  const activeCinematicScene = CINEMATIC_SCENES[activeCinematicSceneIndex];
+
+  const handleJumpToCinematicScene = (scene: CinematicScene) => {
+    setMediaError('');
+    setCurrentTimeSec(scene.startSec);
+    if (videoRef.current) {
+      videoRef.current.currentTime = scene.startSec;
+      videoRef.current.play().catch(() => {
+        // Browser may require explicit interaction
+      });
+      setIsPlaying(true);
+    }
+  };
 
   return (
     <section className="expedition-panel space-y-5 rounded-xl p-5 sm:p-6">
@@ -1191,16 +1328,26 @@ export function DocumentaryPlayer() {
       <div className="flex flex-wrap items-start justify-between gap-4 border-b border-[#8a6c4b]/30 pb-4">
         <div className="space-y-1">
           <p className="text-xs text-[#d6cfc2]">
-            <span className="font-mono-num text-amber-300">12:00</span>
+            <span className="font-mono-num text-amber-300">
+              {isCinematicMode ? '01:17' : '12:00'}
+            </span>
             <span aria-hidden="true" className="mx-2 text-[#8a6c4b]">·</span>
-            <span>16 story chapters</span>
+            <span>
+              {isCinematicMode ? '8 narrated scenes' : '16 story chapters'}
+            </span>
             <span aria-hidden="true" className="mx-2 text-[#8a6c4b]">·</span>
-            <span>EN / हिन्दी / ଓଡ଼ିଆ AI voiceover</span>
+            <span>
+              {isCinematicMode
+                ? 'Synthetic EN audio + original score'
+                : 'EN / हिन्दी / ଓଡ଼ିଆ AI voiceover'}
+            </span>
           </p>
           <h2 className="text-xl font-semibold tracking-tight text-[#f5f1e8] sm:text-2xl">
-            {sourceMode === 'custom' && customVideo
-              ? customVideo.name
-              : activeChapter.title[lang]}
+            {isCinematicMode
+              ? activeCinematicScene.title
+              : sourceMode === 'custom' && customVideo
+                ? customVideo.name
+                : activeChapter.title[lang]}
           </h2>
         </div>
 
@@ -1229,24 +1376,26 @@ export function DocumentaryPlayer() {
             ))}
           </div>
 
-          {/* AI Voice Narration Toggle (Works for both MP4 & Animated Mode) */}
-          <button
-            type="button"
-            onClick={handleToggleVoice}
-            aria-pressed={voiceEnabled}
-            className={`inline-flex h-9 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-lg border px-3 text-xs font-semibold transition-colors ${
-              voiceEnabled
-                ? 'border-emerald-500/60 bg-emerald-950/75 text-emerald-200'
-                : 'border-[#8a6c4b]/45 bg-[#0d2219] text-[#d6cfc2] hover:border-amber-400'
-            }`}
-          >
-            {voiceEnabled ? (
-              <Volume2 className="h-3.5 w-3.5" aria-hidden="true" />
-            ) : (
-              <VolumeX className="h-3.5 w-3.5" aria-hidden="true" />
-            )}
-            <span>{voiceEnabled ? ui.voiceOn : ui.voiceMute}</span>
-          </button>
+          {/* AI Voice Narration Toggle (Active for Original Film, Custom MP4 & Animated Mode) */}
+          {!isCinematicMode && (
+            <button
+              type="button"
+              onClick={handleToggleVoice}
+              aria-pressed={voiceEnabled}
+              className={`inline-flex h-9 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-lg border px-3 text-xs font-semibold transition-colors ${
+                voiceEnabled
+                  ? 'border-emerald-500/60 bg-emerald-950/75 text-emerald-200'
+                  : 'border-[#8a6c4b]/45 bg-[#0d2219] text-[#d6cfc2] hover:border-amber-400'
+              }`}
+            >
+              {voiceEnabled ? (
+                <Volume2 className="h-3.5 w-3.5" aria-hidden="true" />
+              ) : (
+                <VolumeX className="h-3.5 w-3.5" aria-hidden="true" />
+              )}
+              <span>{voiceEnabled ? ui.voiceOn : ui.voiceMute}</span>
+            </button>
+          )}
 
           {/* Source Mode Switcher */}
           <div
@@ -1265,6 +1414,18 @@ export function DocumentaryPlayer() {
             >
               <Film className="h-3.5 w-3.5" aria-hidden="true" />
               <span>{ui.originalFilm}</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => handleModeSwitch('cinematic')}
+              className={`inline-flex cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-md px-3 py-1 text-xs font-semibold transition-colors ${
+                sourceMode === 'cinematic'
+                  ? 'bg-amber-600 text-amber-50'
+                  : 'text-[#d6cfc2] hover:text-amber-200'
+              }`}
+            >
+              <Clapperboard className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>{ui.cinematicShort}</span>
             </button>
             <button
               type="button"
@@ -1312,7 +1473,7 @@ export function DocumentaryPlayer() {
             preload="metadata"
             onPlay={() => {
               setIsPlaying(true);
-              if (voiceEnabled) {
+              if (!isCinematicMode && voiceEnabled) {
                 speakChapter(activeChapter, lang, true);
               }
             }}
@@ -1360,16 +1521,27 @@ export function DocumentaryPlayer() {
         )}
       </div>
 
-      {/* Synced Multilingual Subtitle Readout for MP4 Video Modes */}
+      {/* Synced Subtitle / Scene Readout for Video Modes */}
       {isVideoMode && (
         <div
           aria-live="polite"
           className="rounded-lg border border-[#8a6c4b]/30 bg-[#0b1f17]/85 px-4 py-3 text-xs leading-relaxed text-[#f0ebe1] sm:text-sm"
         >
-          <p className="font-mono-num mb-1 text-[11px] font-medium text-amber-300">
-            {activeChapter.timeRange} · {activeChapter.index + 1}. {activeChapter.title[lang]}
-          </p>
-          <p>{activeChapter.caption[lang]}</p>
+          {isCinematicMode ? (
+            <>
+              <p className="font-mono-num mb-1 text-[11px] font-medium text-amber-300">
+                {activeCinematicScene.timeRange} · {activeCinematicScene.index + 1}. {activeCinematicScene.title}
+              </p>
+              <p>{activeCinematicScene.summary}</p>
+            </>
+          ) : (
+            <>
+              <p className="font-mono-num mb-1 text-[11px] font-medium text-amber-300">
+                {activeChapter.timeRange} · {activeChapter.index + 1}. {activeChapter.title[lang]}
+              </p>
+              <p>{activeChapter.caption[lang]}</p>
+            </>
+          )}
         </div>
       )}
 
@@ -1402,8 +1574,14 @@ export function DocumentaryPlayer() {
         <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
-            onClick={() => handleStepChapter(-1)}
-            disabled={activeChapterIndex === 0}
+            onClick={() =>
+              isCinematicMode
+                ? handleJumpToCinematicScene(
+                    CINEMATIC_SCENES[Math.max(0, activeCinematicSceneIndex - 1)]
+                  )
+                : handleStepChapter(-1)
+            }
+            disabled={isCinematicMode ? activeCinematicSceneIndex === 0 : activeChapterIndex === 0}
             className="inline-flex h-10 cursor-pointer items-center gap-1 rounded-lg border border-[#8a6c4b]/45 bg-[#0d2219] px-3 text-xs font-semibold text-[#f5f1e8] transition-colors hover:border-amber-400 disabled:cursor-not-allowed disabled:opacity-45"
             aria-label="Previous chapter"
           >
@@ -1431,8 +1609,20 @@ export function DocumentaryPlayer() {
 
           <button
             type="button"
-            onClick={() => handleStepChapter(1)}
-            disabled={activeChapterIndex === STORY_CHAPTERS.length - 1}
+            onClick={() =>
+              isCinematicMode
+                ? handleJumpToCinematicScene(
+                    CINEMATIC_SCENES[
+                      Math.min(CINEMATIC_SCENES.length - 1, activeCinematicSceneIndex + 1)
+                    ]
+                  )
+                : handleStepChapter(1)
+            }
+            disabled={
+              isCinematicMode
+                ? activeCinematicSceneIndex === CINEMATIC_SCENES.length - 1
+                : activeChapterIndex === STORY_CHAPTERS.length - 1
+            }
             className="inline-flex h-10 cursor-pointer items-center gap-1 rounded-lg border border-[#8a6c4b]/45 bg-[#0d2219] px-3 text-xs font-semibold text-[#f5f1e8] transition-colors hover:border-amber-400 disabled:cursor-not-allowed disabled:opacity-45"
             aria-label="Next chapter"
           >
@@ -1462,7 +1652,7 @@ export function DocumentaryPlayer() {
         </button>
       </div>
 
-      {lang === 'or' && voiceEnabled && availableVoices.length > 0 && !hasNativeOdiaVoice && (
+      {!isCinematicMode && lang === 'or' && voiceEnabled && availableVoices.length > 0 && !hasNativeOdiaVoice && (
         <p className="rounded-lg border border-amber-500/35 bg-[#13251e]/85 px-3.5 py-2 text-xs text-amber-200">
           {ui.odiaFallbackNote}
         </p>
@@ -1477,42 +1667,367 @@ export function DocumentaryPlayer() {
         </p>
       )}
 
-      {/* 16-Chapter Timestamp Index */}
-      <div className="space-y-3 border-t border-[#8a6c4b]/30 pt-4">
-        <div className="flex flex-wrap items-baseline justify-between gap-2">
-          <h3 className="text-sm font-semibold text-[#f5f1e8]">
-            {ui.chaptersHeading}
-          </h3>
-          <span className="text-xs text-[#a8a296]">{ui.chaptersNote}</span>
-        </div>
+      {/* Scene Index: 8-Scene Outline for Cinematic Short OR 16-Chapter Index for Original Film */}
+      {isCinematicMode ? (
+        <div className="space-y-4 border-t border-[#8a6c4b]/30 pt-4">
+          <div className="flex flex-wrap items-baseline justify-between gap-2">
+            <h3 className="text-sm font-semibold text-[#f5f1e8]">
+              {ui.cinematicHeading}
+            </h3>
+            <span className="text-xs text-[#a8a296]">{ui.cinematicNote}</span>
+          </div>
 
-        <ol className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-4">
-          {STORY_CHAPTERS.map((chapter) => {
-            const isActive = chapter.index === activeChapterIndex;
-            return (
-              <li key={chapter.index}>
-                <button
-                  type="button"
-                  onClick={() => handleJumpToChapter(chapter)}
-                  aria-current={isActive ? 'true' : undefined}
-                  className={`flex h-full w-full cursor-pointer flex-col items-start rounded-lg border px-3.5 py-2.5 text-left transition-colors ${
-                    isActive
-                      ? 'border-amber-400/80 bg-amber-600/20 text-[#f5f1e8]'
-                      : 'border-[#8a6c4b]/30 bg-[#0b1f17]/75 text-[#d6cfc2] hover:border-amber-400/50 hover:text-[#f5f1e8]'
-                  }`}
-                >
-                  <span className="font-mono-num text-[11px] text-amber-300">
-                    {formatClock(chapter.startSec)}
+          <ol className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-4">
+            {CINEMATIC_SCENES.map((scene) => {
+              const isActive = scene.index === activeCinematicSceneIndex;
+              return (
+                <li key={scene.index}>
+                  <button
+                    type="button"
+                    onClick={() => handleJumpToCinematicScene(scene)}
+                    aria-current={isActive ? 'true' : undefined}
+                    className={`flex h-full w-full cursor-pointer flex-col items-start rounded-lg border px-3.5 py-2.5 text-left transition-colors ${
+                      isActive
+                        ? 'border-amber-400/80 bg-amber-600/20 text-[#f5f1e8]'
+                        : 'border-[#8a6c4b]/30 bg-[#0b1f17]/75 text-[#d6cfc2] hover:border-amber-400/50 hover:text-[#f5f1e8]'
+                    }`}
+                  >
+                    <span className="font-mono-num text-[11px] text-amber-300">
+                      {scene.timeRange}
+                    </span>
+                    <span className="mt-0.5 text-xs font-semibold sm:text-sm">
+                      {scene.index + 1}. {scene.title}
+                    </span>
+                  </button>
+                </li>
+              );
+            })}
+          </ol>
+
+          <p className="rounded-lg border border-[#8a6c4b]/30 bg-[#0b1f17]/80 px-4 py-3 text-xs leading-relaxed text-[#d6cfc2]">
+            {ui.cinematicProductionNote}
+          </p>
+
+          {/* Standalone Audio Stems (WAV) */}
+          <div className="space-y-3 border-t border-[#8a6c4b]/25 pt-4">
+            <h4 className="inline-flex items-center gap-2 text-sm font-semibold text-[#f5f1e8]">
+              <Music className="h-4 w-4 text-amber-300" aria-hidden="true" />
+              <span>{ui.cinematicAudioHeading}</span>
+            </h4>
+            <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+              <div className="space-y-2.5 rounded-lg border border-[#8a6c4b]/35 bg-[#091812] p-3.5">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-xs font-semibold text-[#f5f1e8]">
+                    {ui.scoreLabel}
                   </span>
-                  <span className="mt-0.5 text-xs font-semibold sm:text-sm">
-                    {chapter.index + 1}. {chapter.title[lang]}
+                  <a
+                    href={ORIGINAL_SCORE_SRC}
+                    download="cadence-original-score.wav"
+                    className="inline-flex items-center gap-1 whitespace-nowrap text-xs font-medium text-amber-300 hover:text-amber-200"
+                  >
+                    <Download className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>{ui.downloadWav}</span>
+                  </a>
+                </div>
+                <audio controls preload="metadata" src={ORIGINAL_SCORE_SRC} className="h-9 w-full" />
+              </div>
+
+              <div className="space-y-2.5 rounded-lg border border-[#8a6c4b]/35 bg-[#091812] p-3.5">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-xs font-semibold text-[#f5f1e8]">
+                    {ui.narrationLabel}
                   </span>
-                </button>
-              </li>
-            );
-          })}
-        </ol>
-      </div>
+                  <a
+                    href={NARRATION_TRACK_SRC}
+                    download="cadence-narration.wav"
+                    className="inline-flex items-center gap-1 whitespace-nowrap text-xs font-medium text-amber-300 hover:text-amber-200"
+                  >
+                    <Download className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>{ui.downloadWav}</span>
+                  </a>
+                </div>
+                <audio controls preload="metadata" src={NARRATION_TRACK_SRC} className="h-9 w-full" />
+              </div>
+            </div>
+          </div>
+        </div>
+      ) : (
+        <div className="space-y-3 border-t border-[#8a6c4b]/30 pt-4">
+          <div className="flex flex-wrap items-baseline justify-between gap-2">
+            <h3 className="text-sm font-semibold text-[#f5f1e8]">
+              {ui.chaptersHeading}
+            </h3>
+            <span className="text-xs text-[#a8a296]">{ui.chaptersNote}</span>
+          </div>
+
+          <ol className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-4">
+            {STORY_CHAPTERS.map((chapter) => {
+              const isActive = chapter.index === activeChapterIndex;
+              return (
+                <li key={chapter.index}>
+                  <button
+                    type="button"
+                    onClick={() => handleJumpToChapter(chapter)}
+                    aria-current={isActive ? 'true' : undefined}
+                    className={`flex h-full w-full cursor-pointer flex-col items-start rounded-lg border px-3.5 py-2.5 text-left transition-colors ${
+                      isActive
+                        ? 'border-amber-400/80 bg-amber-600/20 text-[#f5f1e8]'
+                        : 'border-[#8a6c4b]/30 bg-[#0b1f17]/75 text-[#d6cfc2] hover:border-amber-400/50 hover:text-[#f5f1e8]'
+                    }`}
+                  >
+                    <span className="font-mono-num text-[11px] text-amber-300">
+                      {formatClock(chapter.startSec)}
+                    </span>
+                    <span className="mt-0.5 text-xs font-semibold sm:text-sm">
+                      {chapter.index + 1}. {chapter.title[lang]}
+                    </span>
+                  </button>
+                </li>
+              );
+            })}
+          </ol>
+        </div>
+      )}
+
+      {/* Cadence Knowledge Journey Showcase (Preserves Ira of the Valley Player Above) */}
+      <CadenceJourneyShowcase lang={lang} voiceEnabled={voiceEnabled} />
     </section>
   );
 }
+
+interface JourneyStage {
+  id: string;
+  index: string;
+  title: Record<LangCode, string>;
+  summary: Record<LangCode, string>;
+}
+
+const JOURNEY_GIF_SRC = './assets/aistudio/Ancient_to_Future_Knowledge_Journey_86fcd2ac.gif';
+const JOURNEY_POSTER_SRC = './assets/aistudio/Cadence__Ancient_Wisdom__AI_Discovery_c60658d6.png';
+
+const JOURNEY_STAGES: JourneyStage[] = [
+  {
+    id: 'ancient',
+    index: '01',
+    title: {
+      en: 'Ancient Knowledge',
+      hi: 'प्राचीन ज्ञान',
+      or: 'ପ୍ରାଚୀନ ଜ୍ଞାନ',
+    },
+    summary: {
+      en: 'Early hominin fire, foraging, and classical Saṃskāra frameworks preserved in oral memory and texts like the Charaka Saṃhitā.',
+      hi: 'प्रारंभिक मानव की अग्नि, आहार परंपराएँ और चरक संहिता जैसे ग्रंथों में संरक्षित संस्कार सिद्धांत।',
+      or: 'ଆଦିମ ମାନବର ଅଗ୍ନି, ଖାଦ୍ୟ ପରମ୍ପରା ଏବଂ ଚରକ ସଂହିତା ଭଳି ଗ୍ରନ୍ଥରେ ସଂରକ୍ଷିତ ସଂସ୍କାର ଜ୍ଞାନ।',
+    },
+  },
+  {
+    id: 'archaeology',
+    index: '02',
+    title: {
+      en: 'Archaeological Evidence',
+      hi: 'पुरातत्व प्रमाण',
+      or: 'ପ୍ରତ୍ନତାତ୍ତ୍ୱିକ ପ୍ରମାଣ',
+    },
+    summary: {
+      en: 'Excavations from Shivalik Hills, Narmada Valley, Bhimbetka, El Sidrón, and Les Pradelles anchor culinary claims in physical sites.',
+      hi: 'शिवालिक पहाड़ियाँ, नर्मदा घाटी, भीमबेटका, एल सिड्रोन और लेस प्रेडेल्स के उत्खनन से ठोस ऐतिहासिक आधार।',
+      or: 'ଶିବାଳିକ ପର୍ବତମାଳା, ନର୍ମଦା ଉପତ୍ୟକା, ଭୀମବେଟକା, ଏଲ୍ ସିଡ୍ରୋନ୍ ଏବଂ ଲେସ୍ ପ୍ରାଡେଲ୍ସର ଖନନରୁ ଭୌତିକ ପ୍ରମାଣ।',
+    },
+  },
+  {
+    id: 'biochemistry',
+    index: '03',
+    title: {
+      en: 'Biochemical Analysis',
+      hi: 'जैव-रासायनिक विश्लेषण',
+      or: 'ଜୈବ-ରାସାୟନିକ ବିଶ୍ଳେଷଣ',
+    },
+    summary: {
+      en: 'Temperature, pH, fermentation kinetics, and FooDB/IMPPAT identifiers map how processing transforms bioavailability and metabolites.',
+      hi: 'तापमान, pH, किण्वन और FooDB/IMPPAT डेटाबेस पहचानकर्ताओं से जैव-उपलब्धता और मेटाबोलाइट परिवर्तन का मानचित्रण।',
+      or: 'ତାପମାତ୍ରା, pH, କିଣ୍ୱନ ଏବଂ FooDB/IMPPAT ପରିଚୟକ ମାଧ୍ୟମରେ ପୋଷକ ତତ୍ତ୍ୱର ପରିବର୍ତ୍ତନ ବିଶ୍ଳେଷଣ।',
+    },
+  },
+  {
+    id: 'multiai',
+    index: '04',
+    title: {
+      en: 'Multi-AI Research',
+      hi: 'मल्टी-AI शोध',
+      or: 'ମଲ୍ଟି-AI ଗବେଷଣା',
+    },
+    summary: {
+      en: 'Cross-check evidence across Gemini, Claude, ChatGPT, Copilot, Google Scholar, PubMed, Crossref, NDLI, and Britannica.',
+      hi: 'Gemini, Claude, ChatGPT, Copilot, Google Scholar, PubMed, Crossref, NDLI और Britannica पर प्रमाणों की क्रॉस-जाँच।',
+      or: 'Gemini, Claude, ChatGPT, Copilot, Google Scholar, PubMed, Crossref, NDLI ଏବଂ Britannica ମାଧ୍ୟମରେ ତୁଳନାତ୍ମକ ଯାଞ୍ଚ।',
+    },
+  },
+  {
+    id: 'discovery',
+    index: '05',
+    title: {
+      en: 'Scientific Discovery',
+      hi: 'वैज्ञानिक खोज',
+      or: 'ବୈଜ୍ଞାନିକ ଆବିଷ୍କାର',
+    },
+    summary: {
+      en: 'Synthesize traceable hypotheses, comparative charts, and structured JSON/Markdown dossiers ready for academic review.',
+      hi: 'स्रोत-आधारित परिकल्पनाएँ, तुलनात्मक चार्ट और अकादमिक समीक्षा के लिए संरचित JSON/Markdown रिपोर्ट तैयार करें।',
+      or: 'ଉତ୍ସ-ଆଧାରିତ ତଥ୍ୟ, ତୁଳନାତ୍ମକ ଚାର୍ଟ ଏବଂ ଏକାଡେମିକ୍ ସମୀକ୍ଷା ପାଇଁ JSON/Markdown ରିପୋର୍ଟ ପ୍ରସ୍ତୁତ କରନ୍ତୁ।',
+    },
+  },
+];
+
+function CadenceJourneyShowcase({
+  lang,
+  voiceEnabled,
+}: {
+  lang: LangCode;
+  voiceEnabled: boolean;
+}) {
+  const [activeStageIndex, setActiveStageIndex] = useState(0);
+  const [showPoster, setShowPoster] = useState(false);
+  const [gifFailed, setGifFailed] = useState(false);
+  const [posterFailed, setPosterFailed] = useState(false);
+
+  const stage = JOURNEY_STAGES[activeStageIndex];
+
+  const handleSelectStage = (idx: number) => {
+    setActiveStageIndex(idx);
+    if (!voiceEnabled || !('speechSynthesis' in window)) return;
+    const chosen = JOURNEY_STAGES[idx];
+    window.speechSynthesis.cancel();
+    const voices = window.speechSynthesis.getVoices();
+    const matchedVoice =
+      voices.find((v) => v.lang.toLowerCase().startsWith(lang)) ||
+      (lang === 'or'
+        ? voices.find((v) => v.lang.toLowerCase().startsWith('hi'))
+        : voices.find((v) => v.lang.toLowerCase().startsWith('en')));
+    const text =
+      lang === 'or' && !voices.some((v) => v.lang.toLowerCase().startsWith('or'))
+        ? `${chosen.title.hi}. ${chosen.summary.hi}`
+        : `${chosen.title[lang]}. ${chosen.summary[lang]}`;
+    const utterance = new SpeechSynthesisUtterance(text);
+    utterance.lang = matchedVoice?.lang ?? (lang === 'or' ? 'hi-IN' : getSpeechLangTag(lang));
+    utterance.rate = 0.94;
+    if (matchedVoice) utterance.voice = matchedVoice;
+    window.speechSynthesis.speak(utterance);
+  };
+
+  const activeSrc = showPoster ? JOURNEY_POSTER_SRC : JOURNEY_GIF_SRC;
+  const activeFailed = showPoster ? posterFailed : gifFailed;
+
+  return (
+    <div className="space-y-4 border-t border-[#8a6c4b]/30 pt-6">
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div className="space-y-1">
+          <p className="text-xs text-[#d6cfc2]">
+            <span className="font-medium text-amber-300">Cadence Introduction</span>
+            <span aria-hidden="true" className="mx-2 text-[#8a6c4b]">·</span>
+            <span>5-stage research journey</span>
+          </p>
+          <h3 className="text-base font-semibold text-[#f5f1e8] sm:text-lg">
+            From Ancient Wisdom to AI-Powered Discovery
+          </h3>
+        </div>
+
+        <div
+          role="group"
+          aria-label="Cadence visual view"
+          className="flex items-center gap-1 rounded-lg border border-[#8a6c4b]/35 bg-[#091812] p-1"
+        >
+          <button
+            type="button"
+            onClick={() => setShowPoster(false)}
+            className={`cursor-pointer whitespace-nowrap rounded-md px-3 py-1 text-xs font-semibold transition-colors ${
+              !showPoster
+                ? 'bg-amber-600 text-amber-50'
+                : 'text-[#d6cfc2] hover:text-amber-200'
+            }`}
+          >
+            Animated Loop
+          </button>
+          <button
+            type="button"
+            onClick={() => setShowPoster(true)}
+            className={`cursor-pointer whitespace-nowrap rounded-md px-3 py-1 text-xs font-semibold transition-colors ${
+              showPoster
+                ? 'bg-amber-600 text-amber-50'
+                : 'text-[#d6cfc2] hover:text-amber-200'
+            }`}
+          >
+            Overview Poster
+          </button>
+        </div>
+      </div>
+
+      {/* Widescreen Media Stage */}
+      <div className="relative overflow-hidden rounded-lg border border-[#8a6c4b]/35 bg-[#060f0b]">
+        {activeFailed ? (
+          <div className="flex aspect-video w-full items-center justify-center bg-gradient-to-br from-[#0d241b] via-[#132a21] to-[#1e1a14] p-6 text-center">
+            <div className="max-w-md space-y-1.5">
+              <p className="text-sm font-semibold text-amber-300">{stage.title[lang]}</p>
+              <p className="text-xs leading-relaxed text-[#d6cfc2]">{stage.summary[lang]}</p>
+            </div>
+          </div>
+        ) : (
+          <div className="relative aspect-video w-full">
+            <img
+              key={activeSrc}
+              src={activeSrc}
+              alt={
+                showPoster
+                  ? 'Cadence Paleo-Ayurveda Research Workstation poster showing the 5-stage journey from ancient knowledge to scientific discovery'
+                  : 'Animated journey from ancient manuscripts and brass armillary sphere to sunrise temple horizon'
+              }
+              referrerPolicy="no-referrer"
+              onError={() =>
+                showPoster ? setPosterFailed(true) : setGifFailed(true)
+              }
+              className="h-full w-full object-cover"
+            />
+            {!showPoster && (
+              <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/85 via-black/45 to-transparent px-4 pt-10 pb-3.5 sm:px-6">
+                <p className="font-mono-num text-[11px] font-medium text-amber-300">
+                  {stage.index}. {stage.title[lang]}
+                </p>
+                <p className="mt-0.5 max-w-3xl text-xs leading-relaxed text-[#f5f1e8] sm:text-sm">
+                  {stage.summary[lang]}
+                </p>
+              </div>
+            )}
+          </div>
+        )}
+      </div>
+
+      {/* 5-Stage Interactive Progression */}
+      <ol className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-5">
+        {JOURNEY_STAGES.map((item, idx) => {
+          const isActive = idx === activeStageIndex;
+          return (
+            <li key={item.id}>
+              <button
+                type="button"
+                onClick={() => handleSelectStage(idx)}
+                aria-current={isActive ? 'step' : undefined}
+                className={`flex h-full w-full cursor-pointer flex-col items-start rounded-lg border px-3 py-2.5 text-left transition-colors ${
+                  isActive
+                    ? 'border-emerald-400/75 bg-emerald-950/65 text-[#f5f1e8]'
+                    : 'border-[#8a6c4b]/30 bg-[#0b1f17]/75 text-[#d6cfc2] hover:border-amber-400/50 hover:text-[#f5f1e8]'
+                }`}
+              >
+                <span className="font-mono-num text-[11px] text-amber-300">
+                  {item.index}
+                </span>
+                <span className="mt-0.5 text-xs font-semibold">
+                  {item.title[lang]}
+                </span>
+              </button>
+            </li>
+          );
+        })}
+      </ol>
+    </div>
+  );
+}
+
