@@ -26,7 +26,43 @@ A unified, multi-tab academic research workstation and scientific data visualiza
   3. **Cross-Study Matrix (`CompareAllTable`)** — Side-by-side alignment of every archived record; click any study to jump to its 5-pillar view.
   4. **Biochemical Charts (`ComparativeCharts`)** — Recharts **RadarChart** (Thermal, pH Shift, Microbial, Retention, Textual indices) and interactive **BarChart** with **pH / Temp (°C) / Time (hrs)** toggles; click any bar to focus that study in the 5-pillar view.
   5. **JSON Schema Studio (`JsonImportPanel`)** — Paste a single structured JSON study object or an array of objects to validate and add new study records directly into the sidebar, 5-pillar view, matrix, and charts. Includes a **Schema guide** and **Load sample JSON** button (*Andean Freeze-Thaw Chuño Leaching*). Imported records persist in browser `localStorage` (`paleo_ayurveda_explorer_imported_v1`).
-  6. **Copilot Research Search (`CopilotResearchSearch` + `ResearchEvidencePanel`)** — Bright prehistoric sunrise valley workspace with warm parchment panels and terracotta controls, bilingual **English / हिन्दी** query mode, 4-tier evidence verification (**Established / Preliminary / Hypothetical / Unverified**), citation explorer, direct **Google Scholar / PubMed / Semantic Scholar / FooDB** links, **Transfer to 5-Pillar Archive**, and **Export JSON**. Uses local archive dossiers and optional `/api/paleo-search` synthesis (does not claim an authenticated Microsoft Copilot backend unless separately configured).
+  6. **Copilot Research Search (`CopilotResearchSearch` + `ResearchEvidencePanel`)** — Bright prehistoric sunrise valley workspace with warm parchment panels, terracotta controls, and a **Pause/Resume mist** motion toggle; bilingual **English / हिन्दी** query mode; 4-tier evidence verification (**Established / Preliminary / Hypothetical / Unverified**) with a 5-step verification workflow; citation explorer; **Save to Notes** (`localStorage`); **Export Markdown** and **Export JSON**; **Transfer to 5-Pillar Archive**; and cross-verification links to **Copilot AI**, **Google Scholar**, **PubMed**, **Crossref**, **NDLI (India)**, **Internet Archive**, **Britannica**, **Wikipedia**, **Grokipedia**, and **FooDB**. (Uses local archive dossiers and optional `/api/paleo-search` synthesis; does not claim an authenticated Microsoft Copilot backend unless separately configured.)
+
+---
+
+## Dual-AI & Multi-Archive System Architecture
+
+```text
+┌───────────────────────────────────────────────────────────────────────────┐
+│                 1. KNOWLEDGE INGESTION & ARCHIVE LAYER                    │
+│  • 3 Canonical Case Studies + 11 Pre-Indexed Hominin & Bio-Gastronomy     │
+│    Dossiers (Shivalik Sivapithecus to Les Pradelles & Wood-Ash Leaching)  │
+│  • Primary Textual References: Charaka Saṃhitā (Vimāna / Sūtrasthāna)     │
+│  • Cheminformatics IDs: FooDB & IMPPAT database references                │
+└────────────────────────────────────┬──────────────────────────────────────┘
+                                     │
+                                     ▼
+┌───────────────────────────────────────────────────────────────────────────┐
+│             2. MULTI-AI SYNTHESIS & MULTI-ARCHIVE SEARCH HUB              │
+│  ┌──────────────────────────────┐   ┌──────────────────────────────────┐  │
+│  │  Server-Side Gemini API      │   │  Companion AI Deep-Link Engines  │  │
+│  │  POST /api/paleo-search      │   │  Copilot · Britannica AI Chatbot │  │
+│  └──────────────────────────────┘   │  Claude AI · ChatGPT             │  │
+│                                     └──────────────────────────────────┘  │
+│  Digital Libraries, Databases & Encyclopedic Verification Strip:          │
+│  [Britannica Encyclopedia] · [Google Scholar] · [PubMed] · [Crossref]     │
+│  [NDLI (India)] · [Internet Archive] · [Wikipedia] · [Grokipedia] · [FooDB]│
+└────────────────────────────────────┬──────────────────────────────────────┘
+                                     │
+                                     ▼
+┌───────────────────────────────────────────────────────────────────────────┐
+│         3. EVIDENCE-FIRST RESEARCH WORKSTATION (GITHUB PAGES)             │
+│  • Out-of-Africa & Shivalik Hills Evolutionary Corridor Banner            │
+│  • 4-Tier Evidence Labeling (Established / Preliminary / Hypothetical /   │
+│    Unverified) + Saved Expedition Notes (localStorage)                    │
+│  • 5-Pillar Grid, Cross-Study Matrix, Recharts Radar/Bar & JSON/MD Export │
+└───────────────────────────────────────────────────────────────────────────┘
+```
 
 ---
 

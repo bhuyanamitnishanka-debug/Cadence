@@ -1,13 +1,18 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   ArrowUpRight,
+  Bookmark,
   BookOpen,
   Download,
   ExternalLink,
+  FileText,
   Languages,
+  Pause,
+  Play,
   PlusCircle,
   Search,
   Sparkles,
+  Trash2,
 } from 'lucide-react';
 import prehistoricValleyImg from '../assets/images/prehistoric_valley_1798558645796.jpg';
 import { PRE_INDEXED_TOPICS, PreIndexedTopic } from '../data/preIndexedTopics';
@@ -18,7 +23,12 @@ import {
   ResearchBriefRecord,
   VerifiedFinding,
 } from '../types';
-import { exportResearchBriefJSON } from '../utils/researchExport';
+import {
+  exportResearchBriefJSON,
+  exportResearchBriefMarkdown,
+  loadExpeditionNotes,
+  saveExpeditionNotes,
+} from '../utils/researchExport';
 import { ResearchEvidencePanel } from './ResearchEvidencePanel';
 
 interface CopilotResearchSearchProps {
@@ -303,6 +313,10 @@ export const CopilotResearchSearch: React.FC<CopilotResearchSearchProps> = ({
   const [query, setQuery] = useState('');
   const [loading, setLoading] = useState(false);
   const [heroImgFailed, setHeroImgFailed] = useState(false);
+  const [animationsEnabled, setAnimationsEnabled] = useState(true);
+  const [savedNotes, setSavedNotes] = useState<ResearchBriefRecord[]>(() =>
+    loadExpeditionNotes()
+  );
   const [activeBrief, setActiveBrief] = useState<ResearchBriefRecord>(() =>
     buildBriefFromTopic(PRE_INDEXED_TOPICS[0], PRE_INDEXED_TOPICS[0].title, 'en')
   );
@@ -310,6 +324,32 @@ export const CopilotResearchSearch: React.FC<CopilotResearchSearchProps> = ({
     text: string;
     tone: 'info' | 'success' | 'error';
   } | null>(null);
+
+  useEffect(() => {
+    saveExpeditionNotes(savedNotes);
+  }, [savedNotes]);
+
+  const handleSaveToNotes = () => {
+    const alreadySaved = savedNotes.some((n) => n.title === activeBrief.title && n.mode === activeBrief.mode);
+    if (alreadySaved) {
+      setStatusMsg({
+        text:
+          language === 'hi'
+            ? `"${activeBrief.title}" पहले से ही आपके Expedition Notes में सहेजा गया है।`
+            : `"${activeBrief.title}" is already saved in your Expedition Notes.`,
+        tone: 'info',
+      });
+      return;
+    }
+    setSavedNotes((prev) => [activeBrief, ...prev]);
+    setStatusMsg({
+      text:
+        language === 'hi'
+          ? `"${activeBrief.title}" को Expedition Notes में सहेजा गया।`
+          : `Saved "${activeBrief.title}" to your local Expedition Notes.`,
+      tone: 'success',
+    });
+  };
 
   const matchLocal = (raw: string): ResearchBriefRecord | null => {
     const q = raw.trim().toLowerCase();
@@ -422,7 +462,36 @@ export const CopilotResearchSearch: React.FC<CopilotResearchSearchProps> = ({
     [query, activeBrief.title]
   );
 
-  const discoveryLinks = [
+  const aiEngineLinks = [
+    {
+      label: 'Copilot AI',
+      url: `https://copilot.microsoft.com/?q=${encodeURIComponent(
+        `Provide a rigorous paleoanthropology, biology, zoology, and Ayurvedic biochemistry analysis (distinguishing established evidence from hypotheses) of: ${searchTerm}`
+      )}`,
+    },
+    {
+      label: 'Britannica AI Chatbot',
+      url: 'https://www.britannica.com/chatbot',
+    },
+    {
+      label: 'Claude AI',
+      url: `https://claude.ai/new?q=${encodeURIComponent(
+        `Analyze the evolutionary biology, dietary chemistry, and classical Indian parallels (labeling established evidence vs hypotheses) of: ${searchTerm}`
+      )}`,
+    },
+    {
+      label: 'ChatGPT',
+      url: `https://chatgpt.com/?q=${encodeURIComponent(
+        `Provide a structured paleoanthropology, zoology, and biochemical analysis (separating verified findings from hypotheses) of: ${searchTerm}`
+      )}`,
+    },
+  ];
+
+  const archiveLinks = [
+    {
+      label: 'Britannica Encyclopedia',
+      url: `https://www.britannica.com/search?query=${encodeURIComponent(searchTerm)}`,
+    },
     {
       label: 'Google Scholar',
       url: `https://scholar.google.com/scholar?q=${encodeURIComponent(`${searchTerm} archaeology biochemistry`)}`,
@@ -432,12 +501,58 @@ export const CopilotResearchSearch: React.FC<CopilotResearchSearchProps> = ({
       url: `https://pubmed.ncbi.nlm.nih.gov/?term=${encodeURIComponent(searchTerm)}`,
     },
     {
-      label: 'Semantic Scholar',
-      url: `https://www.semanticscholar.org/search?q=${encodeURIComponent(searchTerm)}`,
+      label: 'Crossref',
+      url: `https://search.crossref.org/?q=${encodeURIComponent(searchTerm)}&from_ui=yes`,
+    },
+    {
+      label: 'NDLI (India)',
+      url: `https://ndl.iitkgp.ac.in/result?q=${encodeURIComponent(
+        JSON.stringify({ t: 'search', k: searchTerm, s: [], b: { filters: [] } })
+      )}`,
+    },
+    {
+      label: 'Internet Archive',
+      url: `https://archive.org/search?query=${encodeURIComponent(searchTerm)}`,
+    },
+    {
+      label: 'Wikipedia',
+      url: `https://en.wikipedia.org/w/index.php?search=${encodeURIComponent(searchTerm)}`,
+    },
+    {
+      label: 'Grokipedia',
+      url: `https://grokipedia.com/search?q=${encodeURIComponent(searchTerm)}`,
     },
     {
       label: 'FooDB',
       url: `https://foodb.ca/unearth/q?query=${encodeURIComponent(searchTerm)}`,
+    },
+  ];
+
+  const verificationSteps = [
+    {
+      num: '01',
+      title: language === 'hi' ? 'स्रोत खोज' : 'Source Retrieval',
+      detail: language === 'hi' ? 'Scholar / PubMed / NDLI / FooDB' : 'Scholar, PubMed, NDLI & FooDB',
+    },
+    {
+      num: '02',
+      title: language === 'hi' ? 'पहचान जांच' : 'Metadata & ID Check',
+      detail: language === 'hi' ? 'लेखक, वर्ष व डेटाबेस ID सत्यापन' : 'Authors, year, and compound IDs',
+    },
+    {
+      num: '03',
+      title: language === 'hi' ? 'प्रमाण वर्गीकरण' : 'Evidence Labeling',
+      detail: language === 'hi' ? 'स्थापित / प्रारंभिक / परिकल्पना / असत्यापित' : 'Established to Unverified tiers',
+    },
+    {
+      num: '04',
+      title: language === 'hi' ? 'संगति विश्लेषण' : 'Cross-Domain Review',
+      detail: language === 'hi' ? 'पुरातत्व बनाम ग्रंथ संदर्भ' : 'Archaeology vs textual analogy',
+    },
+    {
+      num: '05',
+      title: language === 'hi' ? 'ट्रेसेबिलिटी' : 'Source Traceability',
+      detail: language === 'hi' ? 'JSON / Markdown निर्यात' : 'Exportable JSON & Markdown reports',
     },
   ];
 
@@ -455,11 +570,13 @@ export const CopilotResearchSearch: React.FC<CopilotResearchSearchProps> = ({
           />
         )}
 
-        {/* Gentle mist drift layer (compositor-only, respects prefers-reduced-motion) */}
-        <div
-          aria-hidden="true"
-          className="animate-mist-drift pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_68%_48%,rgba(255,238,200,0.45)_0%,transparent_55%)]"
-        />
+        {/* Gentle mist drift layer (toggleable, compositor-only, respects prefers-reduced-motion) */}
+        {animationsEnabled && (
+          <div
+            aria-hidden="true"
+            className="animate-mist-drift pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_68%_48%,rgba(255,238,200,0.45)_0%,transparent_55%)]"
+          />
+        )}
 
         {/* Measured contrast scrim ensuring >= 4.5:1 legibility */}
         <div
@@ -472,11 +589,31 @@ export const CopilotResearchSearch: React.FC<CopilotResearchSearchProps> = ({
             <p className="text-xs font-medium tracking-wide text-[#f7dec0]">
               {language === 'hi'
                 ? 'शोध कॉपायलट · द्विभाषी खोज व प्रमाण सत्यापन'
-                : 'Research Copilot · Bilingual discovery & evidence review'}
+                : 'Evidence-First Research Explorer · Bilingual discovery'}
             </p>
 
-            {/* Bilingual Language Toggle */}
-            <div
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onClick={() => setAnimationsEnabled((v) => !v)}
+                aria-pressed={!animationsEnabled}
+                className="inline-flex h-8 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-md bg-[#1f1810]/70 px-2.5 text-xs font-medium text-[#f2e8d8] backdrop-blur-sm transition-colors hover:bg-[#1f1810]/90 hover:text-white"
+              >
+                {animationsEnabled ? (
+                  <>
+                    <Pause className="h-3 w-3" aria-hidden="true" />
+                    <span>{language === 'hi' ? 'एनीमेशन रोकें' : 'Pause mist'}</span>
+                  </>
+                ) : (
+                  <>
+                    <Play className="h-3 w-3" aria-hidden="true" />
+                    <span>{language === 'hi' ? 'एनीमेशन चालू करें' : 'Resume mist'}</span>
+                  </>
+                )}
+              </button>
+
+              {/* Bilingual Language Toggle */}
+              <div
               role="group"
               aria-label="Query language"
               className="inline-flex items-center rounded-md bg-[#1f1810]/70 p-1 backdrop-blur-sm"
@@ -506,6 +643,7 @@ export const CopilotResearchSearch: React.FC<CopilotResearchSearchProps> = ({
               >
                 हिन्दी
               </button>
+            </div>
             </div>
           </div>
 
@@ -652,11 +790,27 @@ export const CopilotResearchSearch: React.FC<CopilotResearchSearchProps> = ({
             <div className="flex shrink-0 flex-wrap items-center gap-2">
               <button
                 type="button"
+                onClick={handleSaveToNotes}
+                className="inline-flex h-9 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-lg border border-[#b59f7e] bg-[#ede3cf] px-3 text-xs font-semibold text-[#1f241e] transition-colors hover:border-[#a84b24] hover:text-[#a84b24]"
+              >
+                <Bookmark className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>{language === 'hi' ? 'नोट्स में सहेजें' : 'Save to Notes'}</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => exportResearchBriefMarkdown(activeBrief)}
+                className="inline-flex h-9 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-lg border border-[#b59f7e] bg-[#fcf8f0] px-3 text-xs font-semibold text-[#1f241e] transition-colors hover:border-[#a84b24] hover:text-[#a84b24]"
+              >
+                <FileText className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>{language === 'hi' ? 'Markdown रिपोर्ट' : 'Export Markdown'}</span>
+              </button>
+              <button
+                type="button"
                 onClick={() => exportResearchBriefJSON(activeBrief)}
-                className="inline-flex h-9 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-lg border border-[#b59f7e] bg-[#fcf8f0] px-3.5 text-xs font-semibold text-[#1f241e] transition-colors hover:border-[#a84b24] hover:text-[#a84b24]"
+                className="inline-flex h-9 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-lg border border-[#b59f7e] bg-[#fcf8f0] px-3 text-xs font-semibold text-[#1f241e] transition-colors hover:border-[#a84b24] hover:text-[#a84b24]"
               >
                 <Download className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>{language === 'hi' ? 'JSON निर्यात करें' : 'Export JSON'}</span>
+                <span>{language === 'hi' ? 'JSON निर्यात' : 'Export JSON'}</span>
               </button>
               <button
                 type="button"
@@ -711,22 +865,117 @@ export const CopilotResearchSearch: React.FC<CopilotResearchSearchProps> = ({
             citations={activeBrief.citations}
             language={language}
           />
+          {/* 5-Step Evidence Verification Workflow Summary */}
+          <div className="border-t border-[#d5c4a6] pt-5">
+            <h4 className="text-xs font-semibold tracking-wide text-[#595043] uppercase">
+              {language === 'hi'
+                ? 'प्रमाण सत्यापन प्रक्रिया (5 चरण)'
+                : 'Evidence verification workflow'}
+            </h4>
+            <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
+              {verificationSteps.map((step) => (
+                <div
+                  key={step.num}
+                  className="rounded-lg border border-[#d5c4a6] bg-[#ede3cf]/75 p-3"
+                >
+                  <p className="font-mono-num text-[11px] font-semibold text-[#a84b24]">
+                    {step.num}
+                  </p>
+                  <p className="mt-1 text-xs font-semibold text-[#1f241e]">
+                    {step.title}
+                  </p>
+                  <p className="mt-0.5 text-[11px] leading-snug text-[#595043]">
+                    {step.detail}
+                  </p>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* Saved Expedition Notes */}
+          {savedNotes.length > 0 && (
+            <div className="border-t border-[#d5c4a6] pt-5">
+              <h4 className="text-xs font-semibold tracking-wide text-[#595043] uppercase">
+                {language === 'hi'
+                  ? `सहेजे गए शोध नोट्स (${savedNotes.length})`
+                  : `Saved Expedition Notes (${savedNotes.length})`}
+              </h4>
+              <div className="mt-2.5 divide-y divide-[#d5c4a6] border-y border-[#d5c4a6]">
+                {savedNotes.map((note) => (
+                  <div
+                    key={note.id}
+                    className="flex flex-wrap items-center justify-between gap-2 py-2.5 text-xs"
+                  >
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setActiveBrief(note);
+                        setQuery(note.title);
+                      }}
+                      className="cursor-pointer text-left font-medium text-[#1f241e] hover:text-[#a84b24]"
+                    >
+                      {note.title}
+                      <span className="ml-2 font-mono-num font-normal text-[#6a5d4a]">
+                        {note.era}
+                      </span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setSavedNotes((prev) => prev.filter((n) => n.id !== note.id))
+                      }
+                      aria-label={`Remove ${note.title} from notes`}
+                      className="inline-flex cursor-pointer items-center gap-1 rounded px-2 py-1 text-[#6b2618] transition-colors hover:bg-[#f4e0da]"
+                    >
+                      <Trash2 className="h-3 w-3" aria-hidden="true" />
+                      <span>{language === 'hi' ? 'हटाएं' : 'Remove'}</span>
+                    </button>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
         </div>
 
-        {/* Academic Discovery Bar */}
-        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#d5c4a6] pt-4 text-xs">
+        {/* Unified Multi-AI, Digital Library & Encyclopedia Verification Hub */}
+        <div className="space-y-3.5 border-t border-[#d5c4a6] pt-4 text-xs">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="inline-flex items-center gap-1 font-medium text-[#595043]">
-              <BookOpen className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>{language === 'hi' ? 'अकादमिक खोज:' : 'Academic discovery:'}</span>
+            <span className="inline-flex items-center gap-1 font-semibold text-[#a84b24]">
+              <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>
+                {language === 'hi' ? 'सहयोगी AI इंजन:' : 'Companion AI engines:'}
+              </span>
             </span>
-            {discoveryLinks.map((link) => (
+            {aiEngineLinks.map((link) => (
               <a
                 key={link.label}
                 href={link.url}
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex items-center gap-1 rounded-md border border-[#d5c4a6] bg-[#fcf8f0] px-2.5 py-1 font-medium text-[#2f2b25] transition-colors hover:border-[#a84b24] hover:text-[#a84b24]"
+                className="inline-flex items-center gap-1 rounded-md border border-[#b59f7e] bg-[#ede3cf] px-2.5 py-1 font-semibold text-[#1f241e] transition-colors hover:border-[#a84b24] hover:text-[#a84b24]"
+              >
+                <span>{link.label}</span>
+                <ExternalLink className="h-3 w-3 text-[#8a6c4b]" aria-hidden="true" />
+              </a>
+            ))}
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="inline-flex items-center gap-1 font-medium text-[#595043]">
+              <BookOpen className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>
+                {language === 'hi'
+                  ? 'डिजिटल लाइब्रेरी व विश्वकोश:'
+                  : 'Digital libraries & encyclopedias:'}
+              </span>
+            </span>
+            {archiveLinks.map((link) => (
+              <a
+                key={link.label}
+                href={link.url}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center gap-1 rounded-md border border-[#d5c4a6] bg-[#fcf8f0] px-2.5 py-1 font-medium text-[#2f2b25] transition-colors hover:border-[#1c5b3f] hover:text-[#1c5b3f]"
               >
                 <span>{link.label}</span>
                 <ExternalLink className="h-3 w-3 text-[#8a6c4b]" aria-hidden="true" />
@@ -736,8 +985,8 @@ export const CopilotResearchSearch: React.FC<CopilotResearchSearchProps> = ({
 
           <p className="text-[11px] text-[#6a5d4a]">
             {language === 'hi'
-              ? 'नोट: प्रमाणित Microsoft Copilot Studio / Foundry बैकएंड अभी कनेक्ट नहीं है; स्थानीय खोज व बाहरी लिंक सक्रिय हैं।'
-              : 'Integration note: Microsoft Copilot Studio / Foundry backend is optional and not connected; local dossiers and database links run directly.'}
+              ? 'नोट: प्रमाणित Microsoft Copilot Studio / Foundry बैकएंड अभी कनेक्ट नहीं है; सभी स्थानीय डोज़ियर, प्रमाण लेबल व बाहरी डेटाबेस लिंक सक्रिय हैं।'
+              : 'Integration note: Microsoft Copilot Studio / Foundry backend is optional and not connected; local dossiers, evidence labels, and academic database links run directly.'}
           </p>
         </div>
       </div>

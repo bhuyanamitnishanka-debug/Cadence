@@ -331,37 +331,149 @@ export const PaleoSearchEngine: React.FC<PaleoSearchEngineProps> = ({
           </div>
         </div>
 
-        {/* Direct External Scientific Database Links */}
-        <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-[#8a6c4b]/25 pt-3 text-xs">
-          <span className="mr-1 text-[#a8a296]">External databases:</span>
-          <a
-            href={`https://scholar.google.com/scholar?q=${encodeURIComponent(`${linkQuery} paleolithic anthropology biochemistry`)}`}
-            target="_blank"
-            rel="noreferrer"
-            className="inline-flex items-center gap-1 rounded border border-[#8a6c4b]/35 bg-[#112a21] px-2.5 py-1 text-amber-200 transition-colors hover:border-amber-400"
-          >
-            <BookOpen className="h-3 w-3" aria-hidden="true" />
-            <span>Google Scholar</span>
-            <ExternalLink className="h-3 w-3" aria-hidden="true" />
-          </a>
-          <a
-            href={`https://pubmed.ncbi.nlm.nih.gov/?term=${encodeURIComponent(linkQuery)}`}
-            target="_blank"
-            rel="noreferrer"
-            className="inline-flex items-center gap-1 rounded border border-[#8a6c4b]/35 bg-[#112a21] px-2.5 py-1 text-emerald-200 transition-colors hover:border-emerald-400"
-          >
-            <span>PubMed</span>
-            <ExternalLink className="h-3 w-3" aria-hidden="true" />
-          </a>
-          <a
-            href={`https://foodb.ca/unearth/q?query=${encodeURIComponent(linkQuery)}`}
-            target="_blank"
-            rel="noreferrer"
-            className="inline-flex items-center gap-1 rounded border border-[#8a6c4b]/35 bg-[#112a21] px-2.5 py-1 text-teal-200 transition-colors hover:border-teal-400"
-          >
-            <span>FooDB</span>
-            <ExternalLink className="h-3 w-3" aria-hidden="true" />
-          </a>
+        {/* Unified Multi-AI, Digital Library & Encyclopedia Research Hub */}
+        <div className="mt-4 space-y-3 border-t border-[#8a6c4b]/25 pt-3.5 text-xs">
+          {/* Row 1: Companion AI Research Engines */}
+          <div>
+            <p className="mb-2 text-[11px] font-medium tracking-wide text-amber-300">
+              Launch companion AI engines for “{linkQuery}”
+            </p>
+            <div className="flex flex-wrap gap-2">
+              <a
+                href={`https://copilot.microsoft.com/?q=${encodeURIComponent(
+                  `Provide a rigorous paleoanthropology, biology, zoology, and Ayurvedic biochemistry analysis (distinguishing established evidence from hypotheses) of: ${linkQuery}`
+                )}`}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center gap-1.5 rounded-md border border-indigo-400/45 bg-indigo-950/80 px-3 py-1.5 font-medium text-indigo-200 transition-colors hover:border-indigo-300 hover:bg-indigo-900/80"
+              >
+                <span>Copilot AI</span>
+                <ExternalLink className="h-3 w-3" aria-hidden="true" />
+              </a>
+              <a
+                href="https://www.britannica.com/chatbot"
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center gap-1.5 rounded-md border border-yellow-400/45 bg-yellow-950/80 px-3 py-1.5 font-medium text-yellow-200 transition-colors hover:border-yellow-300 hover:bg-yellow-900/80"
+              >
+                <span>Britannica AI Chatbot</span>
+                <ExternalLink className="h-3 w-3" aria-hidden="true" />
+              </a>
+              <a
+                href={`https://claude.ai/new?q=${encodeURIComponent(
+                  `Analyze the evolutionary biology, dietary chemistry, and classical Indian parallels (labeling established evidence vs hypotheses) of: ${linkQuery}`
+                )}`}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center gap-1.5 rounded-md border border-orange-400/45 bg-orange-950/80 px-3 py-1.5 font-medium text-orange-200 transition-colors hover:border-orange-300 hover:bg-orange-900/80"
+              >
+                <span>Claude AI</span>
+                <ExternalLink className="h-3 w-3" aria-hidden="true" />
+              </a>
+              <a
+                href={`https://chatgpt.com/?q=${encodeURIComponent(
+                  `Provide a structured paleoanthropology, zoology, and biochemical analysis (separating verified findings from hypotheses) of: ${linkQuery}`
+                )}`}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center gap-1.5 rounded-md border border-emerald-400/45 bg-emerald-950/80 px-3 py-1.5 font-medium text-emerald-200 transition-colors hover:border-emerald-300 hover:bg-emerald-900/80"
+              >
+                <span>ChatGPT</span>
+                <ExternalLink className="h-3 w-3" aria-hidden="true" />
+              </a>
+            </div>
+          </div>
+
+          {/* Row 2: Digital Libraries, Databases & Encyclopedias */}
+          <div>
+            <p className="mb-2 text-[11px] font-medium tracking-wide text-[#d6cfc2]">
+              Cross-verify in digital libraries &amp; encyclopedias
+            </p>
+            <div className="flex flex-wrap gap-2">
+              <a
+                href={`https://www.britannica.com/search?query=${encodeURIComponent(linkQuery)}`}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center gap-1.5 rounded-md border border-amber-400/45 bg-amber-950/75 px-2.5 py-1.5 font-medium text-amber-200 transition-colors hover:border-amber-300 hover:bg-amber-900/80"
+              >
+                <span>Britannica Encyclopedia</span>
+                <ExternalLink className="h-3 w-3" aria-hidden="true" />
+              </a>
+              <a
+                href={`https://scholar.google.com/scholar?q=${encodeURIComponent(
+                  `${linkQuery} paleolithic anthropology biochemistry`
+                )}`}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center gap-1.5 rounded-md border border-sky-400/45 bg-sky-950/75 px-2.5 py-1.5 font-medium text-sky-200 transition-colors hover:border-sky-300 hover:bg-sky-900/80"
+              >
+                <BookOpen className="h-3 w-3" aria-hidden="true" />
+                <span>Google Scholar</span>
+                <ExternalLink className="h-3 w-3" aria-hidden="true" />
+              </a>
+              <a
+                href={`https://ndl.iitkgp.ac.in/result?q=${encodeURIComponent(
+                  JSON.stringify({
+                    t: 'search',
+                    k: linkQuery,
+                    s: [],
+                    b: { filters: [] },
+                  })
+                )}`}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center gap-1.5 rounded-md border border-rose-400/45 bg-rose-950/75 px-2.5 py-1.5 font-medium text-rose-200 transition-colors hover:border-rose-300 hover:bg-rose-900/80"
+              >
+                <span>NDLI (India)</span>
+                <ExternalLink className="h-3 w-3" aria-hidden="true" />
+              </a>
+              <a
+                href={`https://archive.org/search?query=${encodeURIComponent(linkQuery)}`}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center gap-1.5 rounded-md border border-teal-400/45 bg-teal-950/75 px-2.5 py-1.5 font-medium text-teal-200 transition-colors hover:border-teal-300 hover:bg-teal-900/80"
+              >
+                <span>Internet Archive</span>
+                <ExternalLink className="h-3 w-3" aria-hidden="true" />
+              </a>
+              <a
+                href={`https://en.wikipedia.org/w/index.php?search=${encodeURIComponent(linkQuery)}`}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center gap-1.5 rounded-md border border-slate-400/45 bg-slate-900/80 px-2.5 py-1.5 font-medium text-slate-200 transition-colors hover:border-slate-300 hover:bg-slate-800"
+              >
+                <span>Wikipedia</span>
+                <ExternalLink className="h-3 w-3" aria-hidden="true" />
+              </a>
+              <a
+                href={`https://grokipedia.com/search?q=${encodeURIComponent(linkQuery)}`}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center gap-1.5 rounded-md border border-stone-400/45 bg-stone-900/80 px-2.5 py-1.5 font-medium text-stone-200 transition-colors hover:border-stone-300 hover:bg-stone-800"
+              >
+                <span>Grokipedia</span>
+                <ExternalLink className="h-3 w-3" aria-hidden="true" />
+              </a>
+              <a
+                href={`https://pubmed.ncbi.nlm.nih.gov/?term=${encodeURIComponent(linkQuery)}`}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center gap-1.5 rounded-md border border-[#8a6c4b]/40 bg-[#112a21] px-2.5 py-1.5 font-medium text-[#d6cfc2] transition-colors hover:border-emerald-400 hover:text-emerald-200"
+              >
+                <span>PubMed</span>
+                <ExternalLink className="h-3 w-3" aria-hidden="true" />
+              </a>
+              <a
+                href={`https://foodb.ca/unearth/q?query=${encodeURIComponent(linkQuery)}`}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center gap-1.5 rounded-md border border-[#8a6c4b]/40 bg-[#112a21] px-2.5 py-1.5 font-medium text-[#d6cfc2] transition-colors hover:border-teal-400 hover:text-teal-200"
+              >
+                <span>FooDB</span>
+                <ExternalLink className="h-3 w-3" aria-hidden="true" />
+              </a>
+            </div>
+          </div>
         </div>
       </div>
     </section>
