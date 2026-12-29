@@ -25,7 +25,7 @@ interface ComparativeChartsProps {
 
 type BarMetric = 'phValue' | 'temperatureC' | 'durationHours';
 
-const STUDY_COLORS = ['#22d3ee', '#f59e0b', '#34d399', '#a78bfa', '#fb7185', '#60a5fa'];
+const STUDY_COLORS = ['#fbbf24', '#34d399', '#2dd4bf', '#fb923c', '#f87171', '#a78bfa'];
 
 export function ComparativeCharts({
   studies,
@@ -83,26 +83,24 @@ export function ComparativeCharts({
   return (
     <div className="grid grid-cols-1 gap-4 xl:grid-cols-12">
       {/* Comparative Radar Profile */}
-      <section className="rounded-lg border border-[#1f2b40] bg-[#111827] p-5 xl:col-span-6">
-        <div className="flex flex-col gap-1 border-b border-[#1f2b40] pb-3 sm:flex-row sm:items-baseline sm:justify-between">
-          <div>
-            <h3 className="text-sm font-semibold text-[#e5eaf2]">
-              Comparative Processing Indices
-            </h3>
-            <p className="mt-0.5 text-xs text-[#6c7a93]">
-              Normalized 0–100 indices across archived case studies
-            </p>
-          </div>
+      <section className="expedition-card rounded-lg p-5 xl:col-span-6">
+        <div className="border-b border-[#8a6c4b]/30 pb-3">
+          <h3 className="text-sm font-semibold text-[#f5f1e8]">
+            Comparative Processing Indices
+          </h3>
+          <p className="mt-0.5 text-xs text-[#a8a296]">
+            Normalized 0–100 indices across archived case studies
+          </p>
         </div>
 
         <div className="mt-4 h-[290px] w-full">
           <ResponsiveContainer width="100%" height="100%">
             <RadarChart data={radarData} outerRadius="70%">
-              <PolarGrid stroke="#1f2b40" />
+              <PolarGrid stroke="rgba(146, 115, 82, 0.35)" />
               <PolarAngleAxis
                 dataKey="metric"
                 tick={{
-                  fill: '#9aa7bc',
+                  fill: '#d6cfc2',
                   fontSize: 11,
                   fontFamily: 'IBM Plex Mono, monospace',
                 }}
@@ -110,7 +108,7 @@ export function ComparativeCharts({
               <PolarRadiusAxis
                 angle={90}
                 domain={[0, 100]}
-                tick={{ fill: '#6c7a93', fontSize: 10 }}
+                tick={{ fill: '#a8a296', fontSize: 10 }}
                 axisLine={false}
               />
               {studies.map((s, idx) => {
@@ -122,9 +120,9 @@ export function ComparativeCharts({
                     name={s.shortTitle}
                     dataKey={s.id}
                     stroke={color}
-                    strokeWidth={isSelected ? 2.25 : 1.25}
+                    strokeWidth={isSelected ? 2.4 : 1.25}
                     fill={color}
-                    fillOpacity={isSelected ? 0.22 : 0.05}
+                    fillOpacity={isSelected ? 0.24 : 0.05}
                   />
                 );
               })}
@@ -132,16 +130,16 @@ export function ComparativeCharts({
                 wrapperStyle={{
                   fontSize: '11px',
                   fontFamily: 'IBM Plex Sans, sans-serif',
-                  color: '#9aa7bc',
+                  color: '#d6cfc2',
                 }}
               />
               <Tooltip
                 contentStyle={{
-                  backgroundColor: '#0f172a',
-                  border: '1px solid #2e3d57',
+                  backgroundColor: '#0a1d16',
+                  border: '1px solid rgba(245, 158, 11, 0.45)',
                   borderRadius: '6px',
                   fontSize: '12px',
-                  color: '#e5eaf2',
+                  color: '#f5f1e8',
                 }}
               />
             </RadarChart>
@@ -150,19 +148,19 @@ export function ComparativeCharts({
       </section>
 
       {/* Process Parameter Bar Comparison */}
-      <section className="rounded-lg border border-[#1f2b40] bg-[#111827] p-5 xl:col-span-6">
-        <div className="flex flex-col gap-3 border-b border-[#1f2b40] pb-3 sm:flex-row sm:items-center sm:justify-between">
+      <section className="expedition-card rounded-lg p-5 xl:col-span-6">
+        <div className="flex flex-col gap-3 border-b border-[#8a6c4b]/30 pb-3 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <h3 className="text-sm font-semibold text-[#e5eaf2]">
+            <h3 className="text-sm font-semibold text-[#f5f1e8]">
               Physical Parameter Comparison
             </h3>
-            <p className="mt-0.5 text-xs text-[#6c7a93]">{metricTitle}</p>
+            <p className="mt-0.5 text-xs text-[#a8a296]">{metricTitle}</p>
           </div>
 
           <div
             role="group"
             aria-label="Chart metric"
-            className="inline-flex w-fit items-center gap-0.5 rounded-md border border-[#1f2b40] bg-[#0b1120] p-0.5"
+            className="inline-flex w-fit items-center gap-0.5 rounded-md border border-[#8a6c4b]/35 bg-[#071812]/80 p-0.5"
           >
             {(
               [
@@ -180,8 +178,8 @@ export function ComparativeCharts({
                   aria-pressed={active}
                   className={`h-7 cursor-pointer whitespace-nowrap rounded px-2.5 text-xs font-medium transition-colors ${
                     active
-                      ? 'bg-[#162033] text-[#22d3ee]'
-                      : 'text-[#6c7a93] hover:text-[#e5eaf2]'
+                      ? 'bg-[#1b4332] text-amber-300'
+                      : 'text-[#a8a296] hover:text-[#f5f1e8]'
                   }`}
                 >
                   {opt.label}
@@ -200,36 +198,36 @@ export function ComparativeCharts({
               <CartesianGrid
                 strokeDasharray="3 3"
                 vertical={false}
-                stroke="#1f2b40"
+                stroke="rgba(146, 115, 82, 0.25)"
               />
               <XAxis
                 dataKey="name"
-                axisLine={{ stroke: '#1f2b40' }}
+                axisLine={{ stroke: 'rgba(146, 115, 82, 0.35)' }}
                 tickLine={false}
-                tick={{ fill: '#9aa7bc', fontSize: 11 }}
+                tick={{ fill: '#d6cfc2', fontSize: 11 }}
               />
               <YAxis
                 domain={barMetric === 'phValue' ? [0, 14] : ['auto', 'auto']}
                 axisLine={false}
                 tickLine={false}
                 tick={{
-                  fill: '#6c7a93',
+                  fill: '#a8a296',
                   fontSize: 11,
                   fontFamily: 'IBM Plex Mono, monospace',
                 }}
               />
               <Tooltip
-                cursor={{ fill: '#162033', opacity: 0.6 }}
+                cursor={{ fill: 'rgba(27, 67, 50, 0.35)' }}
                 content={({ active, payload }) => {
                   if (!active || !payload || !payload.length) return null;
                   const item = payload[0].payload as (typeof barData)[number];
                   return (
-                    <div className="rounded-md border border-[#2e3d57] bg-[#0f172a] px-3 py-2 text-xs">
-                      <p className="font-medium text-[#e5eaf2]">{item.fullTitle}</p>
-                      <p className="font-mono-num mt-1 text-[#22d3ee]">
+                    <div className="rounded-md border border-amber-500/45 bg-[#0a1d16] px-3 py-2 text-xs">
+                      <p className="font-medium text-[#f5f1e8]">{item.fullTitle}</p>
+                      <p className="font-mono-num mt-1 text-amber-300">
                         {item.value} {item.unit}
                       </p>
-                      <p className="mt-0.5 text-[11px] text-[#9aa7bc]">{item.label}</p>
+                      <p className="mt-0.5 text-[11px] text-[#d6cfc2]">{item.label}</p>
                     </div>
                   );
                 }}
@@ -248,7 +246,7 @@ export function ComparativeCharts({
                 {barData.map((entry) => (
                   <Cell
                     key={entry.id}
-                    fill={entry.id === selectedId ? '#22d3ee' : '#334155'}
+                    fill={entry.id === selectedId ? '#f59e0b' : '#2d6a4f'}
                   />
                 ))}
               </Bar>

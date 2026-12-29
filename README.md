@@ -1,6 +1,6 @@
-# Paleo-Ayurveda Bio-Gastronomy Explorer
+# Paleo-Ayurveda Research Workstation
 
-A single-page, dark-slate academic research archive and scientific data visualization dashboard comparing Paleolithic archaeological food-processing sites, classical South Asian *Saṃskāra* frameworks, compound identifiers (FooDB / IMPPAT), theoretical gut-brain biochemical pathways, and *Charaka Saṃhitā* textual references.
+A unified, multi-tab academic research workstation and scientific data visualization dashboard styled as a **Discovery Wildlife & Out-of-Africa Jungle Expedition** console. It bridges evolutionary anthropology, archaeological food-processing sites, classical South Asian *Saṃskāra* frameworks, compound identifiers (FooDB / IMPPAT), theoretical gut-brain biochemical pathways, and *Charaka Saṃhitā* textual references.
 
 > **Research Scope Notice:** This application is intended strictly for historical, archaeological, ethnobotanical, and biochemical literature exploration. It is **not** a medical diagnosis tool, clinical decision system, or dietary prescription app.
 
@@ -8,63 +8,59 @@ A single-page, dark-slate academic research archive and scientific data visualiz
 
 ## Features
 
-- **Left Archive Sidebar**
-  - Switch between **Single study** inspection and **Compare all** cross-study matrix mode.
-  - Filter archived records by title, region, chronology, *Saṃskāra* class, *Charaka Saṃhitā* citation, compound name, or FooDB/IMPPAT identifier.
-  - Includes three pre-loaded canonical case studies:
-    1. **Les Pradelles Marrow & Bark** — Marillac-le-Franc, Charente, France (`~57,000 BP`, Quina Mousterian)
-    2. **Narmada Valley Fermentation** — Narmada Basin, Madhya Pradesh, India (`Holocene – Classical Continuum`)
-    3. **Wood-Ash Alkaline Leaching** — Comparative South Asia & Mesoamerica (`Pre-modern – Classical Continuum`)
-  - Displays user-imported records with an **Imported** indicator and one-click removal.
+- **Expedition Command Bar & Archive Sidebar**
+  - Sticky top header displaying live **Archive Records** count and one-click **Export Full Archive** (JSON download).
+  - Searchable left sidebar (`ArchiveSidebar`) filtering records by title, region, chronology, *Saṃskāra* class, *Charaka Saṃhitā* citation, compound name, or FooDB/IMPPAT identifier.
+  - Pre-loaded with three canonical case studies (*Les Pradelles Marrow & Bark*, *Narmada Valley Fermentation*, and *Wood-Ash Alkaline Leaching*), plus any studies imported via search or JSON.
 
-- **5-Pillar Comparative Grid**
-  1. **Processing Method (*Saṃskāra*)** — Classification, workflow steps, matrix, thermal regime, pH window, and duration.
-  2. **Phytochemical & Nutrient Compounds (IMPPAT / FooDB)** — Structured table with compound name, chemical class, monospace database ID, and analytical role.
-  3. **Gut-Brain Biochemical Pathway** — Ordered cascade model with explicit epistemic caveats.
-  4. **Charaka Saṃhitā Reference** — Exact chapter/verse locus, transliterated excerpt, key term glosses, and philological commentary.
-  5. **Literature Review Summary** — Evidence rating, synthesis, peer-reviewed primary citations, and open research questions.
+- **Evolutionary Corridor Header Banner (`MigrationHeaderBanner`)**
+  - Interactive 4-node timeline connecting **Shivalik Hills, India** (*Sivapithecus & Ramapithecus*, `~12.5 – 8.5 Mya`), **East African Rift Valley** (`~300 – 70 kya`), **Narmada Valley & Bhimbetka** (`~300 – 30 kya`), and **Les Pradelles & El Sidrón** (`~57 kya`).
+  - Clicking any node switches straight to the **Adimanav AI Search** hub, updates the search bar and dossier (including on repeated clicks of the same node), and smoothly scrolls into view.
 
-- **Comparative Data Visualizations**
-  - **Comparative Processing Indices** (Radar Chart) comparing Thermal, pH Shift, Microbial, Retention, and Textual indices across all loaded studies.
-  - **Physical Parameter Comparison** (Bar Chart) with interactive toggles for **pH**, **Temp (°C)**, and **Time (hrs)**; click any bar to focus that study.
-
-- **JSON Research Study Importer & Archive Export**
-  - Paste a single structured JSON study object or an array of objects to validate and render new study cards directly into the sidebar, 5-pillar grid, and charts.
-  - Includes a built-in **Schema guide** and **Load sample JSON** button (pre-loaded with *Andean Freeze-Thaw Chuño Leaching*).
-  - Imported records persist locally in browser `localStorage` (`paleo_ayurveda_explorer_imported_v1`).
-  - Export the full archive anytime via **Export Archive** in the header.
+- **5-Tab Multi-Hub Research Console**
+  1. **Adimanav AI Search (`PaleoSearchEngine`)** — 11 pre-indexed offline topics with English and Hindi keyword matching, 3-dimension briefs (*History & Behavior*, *Biology & Zoology*, *Chemistry & Gastronomy*), one-click **Load into 5-Pillar Archive**, direct **Google Scholar / PubMed / FooDB** links, and server-side live AI synthesis via `POST /api/paleo-search` when `GEMINI_API_KEY` is configured in the server environment (**Settings > Secrets**).
+  2. **5-Pillar Deep Analysis (`FivePillarGrid`)** — Study masthead, 4-column thermal/pH/duration/compound telemetry strip, and full 5-pillar comparative breakdown (*Saṃskāra* processing method, FooDB/IMPPAT compounds, gut-brain pathway, *Charaka Saṃhitā* citation, and literature review).
+  3. **Cross-Study Matrix (`CompareAllTable`)** — Side-by-side alignment of every archived record; click any study to jump to its 5-pillar view.
+  4. **Biochemical Charts (`ComparativeCharts`)** — Recharts **RadarChart** (Thermal, pH Shift, Microbial, Retention, Textual indices) and interactive **BarChart** with **pH / Temp (°C) / Time (hrs)** toggles; click any bar to focus that study in the 5-pillar view.
+  5. **JSON Schema Studio (`JsonImportPanel`)** — Paste a single structured JSON study object or an array of objects to validate and add new study records directly into the sidebar, 5-pillar view, matrix, and charts. Includes a **Schema guide** and **Load sample JSON** button (*Andean Freeze-Thaw Chuño Leaching*). Imported records persist in browser `localStorage` (`paleo_ayurveda_explorer_imported_v1`).
 
 ---
 
 ## Tech Stack
 
-- **Framework:** React 19 + TypeScript + Vite
-- **Styling:** Tailwind CSS v4 (dark-slate obsidian palette with `IBM Plex Sans` and `IBM Plex Mono`)
+- **Framework:** React 19 + TypeScript + Vite (`base: './'` for relative asset paths / GitHub Pages compatibility)
+- **Backend Proxy:** Express (`server.ts`) with `@google/genai` server-side `/api/paleo-search` endpoint
+- **Styling:** Tailwind CSS v4 (layered rainforest canopy, waterfall mist, cave basalt, and terracotta earth theme with `IBM Plex Sans` and `IBM Plex Mono`)
 - **Charts:** Recharts
 - **Icons:** Lucide React
-- **Persistence:** Browser `localStorage` (no backend or login required)
+- **Persistence:** Browser `localStorage` (no login required)
 
 ---
 
 ## Project Structure
 
 ```text
-├── index.html                        # Entry HTML, metadata, Google Fonts (IBM Plex Sans / Mono)
+├── index.html                          # Entry HTML, metadata, Google Fonts (IBM Plex Sans / Mono)
+├── server.ts                           # Express + Vite server with POST /api/paleo-search
+├── vite.config.ts                      # Vite config with relative base: './'
 ├── src/
-│   ├── main.tsx                      # React root mount
-│   ├── index.css                     # Tailwind v4 theme tokens and dark-slate academic styling
-│   ├── types.ts                      # TypeScript interfaces for case studies & 5-pillar schema
-│   ├── App.tsx                       # Main split console, sidebar state, view switching, header
+│   ├── main.tsx                        # React root mount
+│   ├── index.css                       # Layered jungle/waterfall/cave expedition tokens & utilities
+│   ├── types.ts                        # TypeScript interfaces for case studies & 5-pillar schema
+│   ├── App.tsx                         # Unified 5-tab Research Workstation & corridor wiring
 │   ├── data/
-│   │   └── caseStudies.ts            # 3 canonical case studies + sample import JSON template
+│   │   ├── caseStudies.ts              # 3 canonical case studies + sample import JSON template
+│   │   └── preIndexedTopics.ts         # 11 offline pre-indexed Paleo-Ayurveda dossiers
 │   ├── utils/
-│   │   └── importParser.ts           # JSON validation, normalization, localStorage & export helpers
+│   │   └── importParser.ts             # JSON validation, normalization, localStorage & export helpers
 │   └── components/
-│       ├── ArchiveSidebar.tsx        # Searchable left sidebar, mode toggle, mobile drawer
-│       ├── FivePillarGrid.tsx        # Single-study 5-pillar comparative grid
-│       ├── CompareAllTable.tsx       # Side-by-side cross-study comparative matrix
-│       ├── ComparativeCharts.tsx     # RadarChart and interactive BarChart visualizations
-│       └── JsonImportPanel.tsx       # Researcher JSON paste/validate/import interface
+│       ├── MigrationHeaderBanner.tsx   # Interactive 4-node evolutionary corridor header banner
+│       ├── PaleoSearchEngine.tsx       # Dual-mode search engine (11 instant topics + live AI)
+│       ├── ArchiveSidebar.tsx          # Searchable left sidebar, mode toggle, mobile drawer
+│       ├── FivePillarGrid.tsx          # Single-study 5-pillar comparative grid
+│       ├── CompareAllTable.tsx         # Side-by-side cross-study comparative matrix
+│       ├── ComparativeCharts.tsx       # RadarChart and interactive BarChart visualizations
+│       └── JsonImportPanel.tsx         # Researcher JSON paste/validate/import interface
 ```
 
 ---
@@ -76,14 +72,29 @@ npm install
 npm run dev
 ```
 
+For live AI synthesis via `/api/paleo-search`, set `GEMINI_API_KEY` in the server environment (see `.env.example`). Without a key, all 11 pre-indexed topics and external academic database links continue to work immediately.
+
 Available scripts:
 
 | Command | Description |
 | --- | --- |
-| `npm run dev` | Starts the Vite development server on port `3000` |
+| `npm run dev` | Starts the Express + Vite development server on port `3000` (`tsx server.ts`) |
 | `npm run build` | Builds the production bundle into `dist/` |
+| `npm run start` | Runs the production server (`node server.ts`) |
 | `npm run preview` | Serves the production build locally for inspection |
 | `npm run lint` | Runs TypeScript type-checking (`tsc --noEmit`) |
+
+### Static Deployment (GitHub Pages)
+
+`vite.config.ts` sets `base: './'` so built assets resolve cleanly on GitHub Pages. Build the static bundle and publish `dist/` with `gh-pages`:
+
+```bash
+npm run lint
+npm run build
+npx gh-pages -d dist
+```
+
+On static-only hosting (without the Express `server.ts` backend), all 11 pre-indexed dossiers, charts, JSON import/export, and external academic links run directly in the browser.
 
 ---
 
